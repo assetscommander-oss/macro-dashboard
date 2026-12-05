@@ -510,6 +510,30 @@
   .rpt-doc figure.rpt-fig{margin:6px 0 14px;break-inside:avoid}
   .rpt-doc figure.rpt-fig img{display:block;width:100%;height:auto;border-radius:3px;padding:4px}
   .rpt-doc figcaption{font-size:7.5pt;color:var(--text3);margin-top:3px}
+  /* v45: barras de estado, ejes del régimen y cuadrante */
+  .rpt-doc figure.rpt-gauge{margin:8px 0 12px;max-width:130mm;break-inside:avoid}
+  .rpt-doc .rpt-track{display:block;position:relative;height:9px;border-radius:5px;margin:6px 0 4px}
+  .rpt-doc .rpt-g-gr{background:linear-gradient(90deg,#00913f 0%,#b07d00 50%,#d6336c 100%)}
+  .rpt-doc .rpt-g-rg{background:linear-gradient(90deg,#d6336c 0%,#b07d00 50%,#00913f 100%)}
+  .rpt-doc .rpt-g-val{background:linear-gradient(90deg,#00913f 0%,#b07d00 40%,#c95400 70%,#d6336c 100%)}
+  .rpt-doc.rpt-dark .rpt-g-gr{background:linear-gradient(90deg,#00e676 0%,#ffd740 50%,#ff5252 100%)}
+  .rpt-doc.rpt-dark .rpt-g-rg{background:linear-gradient(90deg,#ff5252 0%,#ffd740 50%,#00e676 100%)}
+  .rpt-doc.rpt-dark .rpt-g-val{background:linear-gradient(90deg,#00e676 0%,#ffd740 40%,#fb923c 70%,#ff5252 100%)}
+  .rpt-doc .rpt-mark{display:block;position:absolute;top:-4px;width:4px;height:17px;margin-left:-2px;border-radius:2px;background:var(--r-head);box-shadow:0 0 0 2px var(--r-bg)}
+  .rpt-doc .rpt-gauge-labels{display:flex;justify-content:space-between;gap:6px;font-size:7pt;color:var(--text3);margin:0}
+  .rpt-doc figure.rpt-axis{display:grid;grid-template-columns:28mm 1fr 12mm;align-items:center;gap:3px 8px;margin:6px 0 8px;max-width:150mm;break-inside:avoid}
+  .rpt-doc .rpt-axis-name{font-size:7.5pt;font-weight:600;color:var(--text2);text-transform:uppercase !important;letter-spacing:.06em !important}
+  .rpt-doc .rpt-axis-track{display:block;position:relative;height:14px;border:1px solid var(--border2);border-radius:3px;background:var(--r-band)}
+  .rpt-doc .rpt-axis-mid{display:block;position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border2)}
+  .rpt-doc .rpt-axis-fill{display:block;position:absolute;top:2px;bottom:2px;border-radius:2px}
+  .rpt-doc .rpt-axis-score{font-size:10pt;text-align:right}
+  .rpt-doc .rpt-axis-labels{grid-column:2}
+  .rpt-doc figure.rpt-quad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px;max-width:150mm;break-inside:avoid}
+  .rpt-doc .rpt-qc,.rpt-doc .rpt-qc *{font-style:normal}
+  .rpt-doc .rpt-qc{display:block;padding:6px 9px;border:1px solid var(--border);border-left:3px solid var(--qc);opacity:.5}
+  .rpt-doc .rpt-qc.on{opacity:1;border:1.5px solid var(--qc);border-left-width:4px;background:var(--r-band)}
+  .rpt-doc .rpt-qc b{display:block;font-size:9pt;color:var(--qc)}
+  .rpt-doc .rpt-qc small{display:block;font-size:7.5pt;color:var(--text2);margin-top:1px}
   .rpt-newpage{break-before:page}
   @media print{
     body.report-mode > *:not(#report-view){display:none !important}
@@ -7911,6 +7935,33 @@ function rptClean(node, shots) {
     if (sh) { const fig = document.createElement('figure'); fig.className = 'rpt-fig'; fig.innerHTML = `<img src="${sh.src}" style="background:${sh.bg}">${sh.cap ? `<figcaption>${sh.cap}</figcaption>` : ''}`; wrap.replaceWith(fig); }
     else wrap.remove();
   });
+  // v45: barras de estado, ejes del régimen y cuadrante, rehechos con elementos propios del informe
+  node.querySelectorAll('.liq-gauge, .val-gauge, .senti-bar').forEach(g => {
+    const mk = g.querySelector('.liq-gauge-marker, .val-gauge-marker, .senti-marker');
+    const left = mk && mk.style.left; // sin posición = sin dato: barra sin marcador
+    const variant = g.classList.contains('val-gauge') ? 'rpt-g-val' : (g.classList.contains('senti-bar') || /#ff5252\s*0%/.test(g.getAttribute('style') || '')) ? 'rpt-g-rg' : 'rpt-g-gr';
+    const nx = g.nextElementSibling, lab = nx && nx.matches('.liq-gauge-labels, .val-gauge-labels, .senti-labels') ? nx : null;
+    const fig = document.createElement('figure'); fig.className = 'rpt-gauge';
+    fig.innerHTML = `<i class="rpt-track ${variant}">${left ? `<i class="rpt-mark" style="left:${left}"></i>` : ''}</i>`
+      + (lab ? `<figcaption class="rpt-gauge-labels">${[...lab.children].map(x => `<span>${rptEsc(rptTxt(x))}</span>`).join('')}</figcaption>` : '');
+    g.replaceWith(fig); if (lab) lab.remove();
+  });
+  node.querySelectorAll('.axis-row').forEach(r => {
+    const sc = r.querySelector('.axis-score'), f = r.querySelector('.axis-fill');
+    const nx = r.nextElementSibling, lab = nx && nx.matches('.liq-gauge-labels') ? nx : null;
+    const fig = document.createElement('figure'); fig.className = 'rpt-axis';
+    fig.innerHTML = `<span class="rpt-axis-name">${rptEsc(rptTxt(r.querySelector('.axis-label')))}</span>`
+      + `<i class="rpt-axis-track"><i class="rpt-axis-mid"></i>${f && f.style.width ? `<i class="rpt-axis-fill" style="left:${f.style.left || '50%'};width:${f.style.width};background:${f.style.background || 'var(--text3)'}"></i>` : ''}</i>`
+      + `<b class="rpt-axis-score" style="${sc && sc.style.color ? 'color:' + sc.style.color : ''}">${rptEsc(rptTxt(sc))}</b>`
+      + (lab ? `<figcaption class="rpt-gauge-labels rpt-axis-labels">${[...lab.children].map(x => `<span>${rptEsc(rptTxt(x))}</span>`).join('')}</figcaption>` : '');
+    r.replaceWith(fig); if (lab) lab.remove();
+  });
+  const quads = [...node.querySelectorAll('.quad-cell')];
+  if (quads.length) {
+    const grid = document.createElement('figure'); grid.className = 'rpt-quad';
+    grid.innerHTML = quads.map(q => { const parts = [...q.children].map(x => rptTxt(x)).filter(Boolean); return `<i class="rpt-qc${q.classList.contains('active') ? ' on' : ''}" style="--qc:${q.style.borderColor || 'var(--text3)'}"><b>${rptEsc(parts[0] || rptTxt(q))}</b>${parts.slice(1).map(t => `<small>${rptEsc(t)}</small>`).join('')}</i>`; }).join('');
+    quads[0].parentElement.replaceWith(grid);
+  }
   node.querySelectorAll('[data-rpt-hide], button, select, input, textarea, script, style, .chart-controls, .manual-input-row, .liq-gauge, .val-gauge, .senti-bar, .axis-bar, .liq-gauge-labels, .val-gauge-labels, .spinner, .ind-toggles, #ind-toggles').forEach(e => e.remove());
   // Notas que solo remiten a la pestaña de Información
   node.querySelectorAll('.chart-note, .ctrl-label').forEach(e => { if (/pestaña\s+📚|Información\s*→|Info ·|📚 Info|📗 Info/.test(rptTxt(e)) && rptTxt(e).length < 220) e.remove(); });
@@ -7935,7 +7986,7 @@ function rptClean(node, shots) {
   });
   // Estilos en línea que son de la interfaz (fondos, bordes, sombras, tamaños, scroll)
   [node, ...node.querySelectorAll('[style]')].forEach(e => {
-    if (!e.style || e.tagName === 'IMG' || e.classList?.contains('rpt-dot') || e.classList?.contains('rpt-info')) return;
+    if (!e.style || e.tagName === 'IMG' || [...(e.classList || [])].some(c => c.startsWith('rpt-'))) return;
     ['background', 'backgroundColor', 'border', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight', 'boxShadow', 'borderRadius', 'minWidth', 'maxWidth', 'maxHeight', 'height', 'overflow', 'overflowX', 'overflowY', 'position', 'left', 'top', 'zIndex', 'fontFamily', 'fontSize', 'letterSpacing', 'textTransform', 'gridTemplateColumns', 'padding', 'margin'].forEach(k => { if (e.style[k]) e.style[k] = ''; });
   });
   node.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
