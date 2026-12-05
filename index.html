@@ -433,7 +433,10 @@
   #print-modal .pm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:18px 20px;max-width:420px;width:100%}
   .print-opt{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 0;cursor:pointer;color:var(--text)}
   #print-toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:4px;font-size:12px;z-index:1001;display:none;max-width:90vw}
-  #print-cover,.print-tab-title,#print-exit{display:none}
+  #print-cover,.print-tab-title,#print-exit,.print-chart{display:none}
+  body.printing .print-chart{display:block;margin:6px 0 12px;break-inside:avoid}
+  body.printing .print-chart img{display:block;width:100%;height:auto;border-radius:4px;padding:6px}
+  body.printing .print-chart-cap{font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.6}
   body.printing #print-cover{display:block;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--text)}
   body.printing #print-cover .pc-title{font-family:var(--sans);font-weight:800;font-size:22px;margin-bottom:4px}
   body.printing #print-cover .pc-sub{font-size:11px;color:var(--text2);line-height:1.6}
@@ -457,6 +460,7 @@
     body.printing .print-break{break-before:page}
     body.printing .liq-cc,body.printing .card,body.printing .sg-block,body.printing tr,body.printing .pen-reco,body.printing .bt-metric{break-inside:avoid}
     body.printing .section-title{break-after:avoid}
+    body.printing .val-chart-head,body.printing .print-chart-cap{break-after:avoid}
   }
 </style>
 </head>
@@ -472,7 +476,7 @@
     </div>
     <div class="header-right" style="display:flex;align-items:center;gap:12px;">
       <div class="last-update" id="last-update">Actualizando...</div>
-      <button class="theme-btn" style="width:auto;padding:0 10px;font-size:12px;" onclick="openPrintModal()" title="Imprimir o guardar el informe en PDF (sin gráficas)">🖨️ PDF</button>
+      <button class="theme-btn" style="width:auto;padding:0 10px;font-size:12px;" onclick="openPrintModal()" title="Imprimir o guardar el informe en PDF">🖨️ PDF</button>
       <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
     </div>
   </div>
@@ -601,11 +605,11 @@
         <div class="val-chart-head">
           <span class="ctrl-label" style="font-size:10px;"><b>Monitor de circularidad</b> — ¿el beneficio de las grandes es caja de verdad? Las 9 no bancarias, últimos 12 meses (SEC)</span>
           <div>
-            <button class="range-btn active" data-erc-m="cash" onclick="setErcMetric('cash')">Caja / beneficio</button>
+            <button class="range-btn" data-erc-m="cash" onclick="setErcMetric('cash')">Caja / beneficio</button>
             <button class="range-btn" data-erc-m="capex" onclick="setErcMetric('capex')">Inversión / caja</button>
             <button class="range-btn" data-erc-m="dso" onclick="setErcMetric('dso')">Días de cobro</button>
             <button class="range-btn" data-erc-m="nonop" onclick="setErcMetric('nonop')">No operativo</button>
-            <button class="range-btn" data-erc-m="debt" onclick="setErcMetric('debt')">Deuda</button>
+            <button class="range-btn active" data-erc-m="debt" onclick="setErcMetric('debt')">Deuda</button>
             <button class="range-btn" style="margin-left:6px;" onclick="ercLoad(true)" title="Vuelve a descargar de la SEC (tarda alrededor de un minuto)">↻</button>
           </div>
         </div>
@@ -779,12 +783,12 @@
       <div class="chart-controls">
         <span class="ctrl-label">Histórico:</span>
         <button class="range-btn" data-chart="ind" data-years="1" onclick="setRange('ind',this)">1A</button>
-        <button class="range-btn active" data-chart="ind" data-years="2" onclick="setRange('ind',this)">2A</button>
+        <button class="range-btn" data-chart="ind" data-years="2" onclick="setRange('ind',this)">2A</button>
         <button class="range-btn" data-chart="ind" data-years="5" onclick="setRange('ind',this)">5A</button>
         <button class="range-btn" data-chart="ind" data-years="10" onclick="setRange('ind',this)">10A</button>
         <button class="range-btn" data-chart="ind" data-years="25" onclick="setRange('ind',this)">25A</button>
         <button class="range-btn" data-chart="ind" data-years="50" onclick="setRange('ind',this)">50A</button>
-        <button class="range-btn" data-chart="ind" data-years="70" onclick="setRange('ind',this)">MAX</button>
+        <button class="range-btn active" data-chart="ind" data-years="70" onclick="setRange('ind',this)">MAX</button>
         <span class="ctrl-divider"></span>
         <span class="ctrl-label">Vista:</span>
         <button class="freq-btn" data-chart="ind" data-freq="d" onclick="setFreq('ind',this)">Diaria</button>
@@ -1591,8 +1595,19 @@
     </div>
 
     <div class="sg-block">
-      <div class="sg-title">🖨️ Informe en PDF (v41)</div>
-      <div class="sg-text">El botón <b>🖨️ PDF</b> de la cabecera imprime el estado del dashboard sin gráficas. Eliges las pestañas (por defecto Macro &amp; Liquidez, las dos carteras y la pensión; las de Info y Herramientas, solo si las marcas) y pulsas «Generar PDF». El dashboard abre una a una las pestañas que solo se calculan al abrirlas, espera hasta 20 segundos a que terminen, pasa a tema claro, quita gráficas y botones y abre la ventana de impresión del navegador: elige <b>«Guardar como PDF»</b>. Sale en A4 apaisado, con una portada (fecha, régimen y pestañas incluidas) y cada pestaña en página nueva. En la tabla de resultados de las 10 solo entran los 8 últimos trimestres.</div>
+      <div class="sg-title">🖨️ Informe en PDF y configuración fija de las gráficas (v41–v42)</div>
+      <div class="sg-text">El botón <b>🖨️ PDF</b> de la cabecera imprime el estado del dashboard. Eliges las pestañas (por defecto Macro &amp; Liquidez, las dos carteras y la pensión; las de Info y Herramientas, solo si las marcas) y si quieres las gráficas, y pulsas «Generar PDF». El dashboard abre una a una las pestañas que solo se calculan al abrirlas, espera hasta 30 segundos a que terminen, convierte las gráficas en imágenes, pasa el resto a tema claro, quita los botones y abre la ventana de impresión del navegador: elige <b>«Guardar como PDF»</b>. Sale en A4 apaisado, con una portada (fecha, régimen y pestañas incluidas) y cada pestaña en página nueva. En la tabla de resultados de las 10 solo entran los 8 últimos trimestres.</div>
+      <table class="sg-table">
+        <tr><th>Gráfica (entra en el informe)</th><th>Configuración fija con la que abre el dashboard</th></tr>
+        <tr><td>Histórico CAPE (Pilar 2)</td><td>50 años</td></tr>
+        <tr><td>Divergencia CAPE vs PER (Pilar 2)</td><td>La única que tiene</td></tr>
+        <tr><td>Resultados de las 10 mayores</td><td>Beneficio neto, verde/rojo frente al mismo trimestre del año anterior, con el margen neto conjunto</td></tr>
+        <tr><td>Monitor de circularidad</td><td>Deuda</td></tr>
+        <tr><td>Indicadores del régimen (Pilar 3)</td><td>Solo IPC (CPI YoY) y VIX, histórico máximo, vista mensual</td></tr>
+        <tr><td>Fuerza relativa y momentum por tema (Pilar 5)</td><td>Se calculan solos al abrir (antes había que pulsar «Calcular momentum»); 24 h en caché</td></tr>
+        <tr><td>Backtest del sistema completo</td><td>Desde 2007 (el resto de opciones del sistema se recuerdan como siempre)</td></tr>
+      </table>
+      <div class="sg-text">Durante una visita puedes cambiar cualquier gráfica con sus botones, pero al volver a abrir el dashboard vuelven a esta configuración. La gráfica de liquidez del Pilar 1, las de la pensión y las de Herramientas no entran en el informe. Las gráficas se imprimen tal como se ven en pantalla, sobre su fondo oscuro; debajo de cada una aparecen su leyenda y los botones con los que está configurada.</div>
       <div class="sg-text">Al cerrar la ventana de impresión todo vuelve a como estaba; si en algún móvil no vuelve solo, pulsa «✕ Volver al dashboard» arriba a la derecha. Si lo pides justo al abrir la página, algún dato puede salir aún como «Calculando…» (por ejemplo, la descarga diaria de la SEC tarda un minuto): espera a que cargue y vuelve a generarlo.</div>
     </div>
 
@@ -2786,7 +2801,7 @@ Score = 0.25×90 + 0.25×76 + 0.20×89 + 0.30×95
 <div id="print-modal" onclick="if (event.target === this) closePrintModal()">
   <div class="pm-box">
     <div style="font-family:var(--sans);font-weight:800;font-size:15px;margin-bottom:4px;">🖨️ Informe en PDF</div>
-    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Elige qué pestañas incluir. Las gráficas no se imprimen. En la ventana de impresión, elige <b>«Guardar como PDF»</b> como destino.</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Elige qué pestañas incluir. Las gráficas salen con la configuración fija con la que abre el dashboard. En la ventana de impresión, elige <b>«Guardar como PDF»</b> como destino.</div>
     <div id="print-tabs"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
       <button class="range-btn" onclick="closePrintModal()">Cancelar</button>
@@ -3080,7 +3095,7 @@ async function ratioRange(years, reqFreq) {
 
 // ─── CHART STATE & CONFIG ────────────────────────────────────────────────────
 const chartState = {
-  ind:   { years: 2, freq: 'm', chart: null },
+  ind:   { years: 70, freq: 'm', chart: null }, // v42: MAX y mensual al abrir
   asset: { years: 2, freq: 'm', chart: null, scale: 'log', btcOwnAxis: true },
 };
 
@@ -3113,6 +3128,8 @@ const ASSET_CONFIG = [
 ];
 
 const hiddenState = { ind: {}, asset: {} };
+// v42: al abrir, solo CPI y VIX en la gráfica del Pilar 3 (configuración fija)
+IND_CONFIG.forEach(c => { if (!['cpi', 'vix'].includes(c.key)) hiddenState.ind[c.key] = true; });
 
 // ─── CHART BUILDERS ──────────────────────────────────────────────────────────
 function baseOptions(yTitle, y2Title) {
@@ -6449,7 +6466,7 @@ try {
   if (o.size === 'sized' || o.size === 'full') sysState.size = o.size;
   if ([0, 3, 5].includes(o.buffer)) sysState.buffer = o.buffer;
   if (typeof o.crypto === 'boolean') sysState.crypto = o.crypto;
-  if ([2007, 2013, 2016, 2019, 2022].includes(o.start)) sysState.start = o.start;
+  // v42: el inicio no se recuerda: al abrir, siempre desde 2007 (configuración fija)
 } catch(e) {}
 const sysSaveOpts = () => { try { localStorage.setItem('sys32_opts', JSON.stringify({ weighting: sysState.weighting, size: sysState.size, buffer: sysState.buffer, crypto: sysState.crypto, start: sysState.start })); } catch(e) {} };
 const sysUniverse = () => MOM_UNIVERSE.filter(u => u.tier && (sysState.crypto || u.grp !== 'crypto'));
@@ -7042,7 +7059,7 @@ const ER_HIST = {
 };
 const ER_LIVE_KEY = 'er_live_v3'; // v37: + valor en bolsa · v39: + PER forward
 const erState = { view: 'ni', color: 'yoy', data: null, live: null, loading: false, chart: null };
-try { const c = localStorage.getItem('er_color'); if (['yoy', 'qoq', 'co'].includes(c)) erState.color = c; } catch (e) {}
+// v42: al abrir, siempre «Beneficio neto» y verde/rojo frente al año anterior (configuración fija)
 
 // Trimestre natural (índice desde T1 2015) de un periodo que acaba en `end`
 const erIdx = end => { const d = new Date(new Date(end).getTime() - 45 * 864e5); return (d.getUTCFullYear() - 2015) * 4 + Math.floor(d.getUTCMonth() / 3); };
@@ -7157,7 +7174,7 @@ function setErView(v) {
   renderEarnings();
 }
 function setErColor(c) {
-  erState.color = c; try { localStorage.setItem('er_color', c); } catch (e) {}
+  erState.color = c;
   renderEarnings();
 }
 function erStatus(t) { const el = document.getElementById('er-status'); if (el) el.textContent = t; }
@@ -7502,7 +7519,7 @@ function setErcMetric(m) { erState.circM = m; renderCirc(); }
 
 function renderCirc() {
   const cardsEl = document.getElementById('erc-cards'); if (!cardsEl) return;
-  const M = erState.circM || 'cash';
+  const M = erState.circM || 'debt'; // v42: al abrir, deuda (configuración fija)
   document.querySelectorAll('[data-erc-m]').forEach(b => b.classList.toggle('active', b.dataset.ercM === M));
   if (!erState.circ) {
     cardsEl.innerHTML = '';
@@ -7676,6 +7693,37 @@ const PRINT_TABS = [
 ];
 const PRINT_KEY = 'print_tabs_v1';
 const PRINT_ER_QUARTERS = 8; // trimestres que caben en la tabla de resultados impresa
+// v42: gráficas que entran en el informe (con la configuración fija con la que abre el dashboard)
+// y qué botones activos se citan debajo de cada una para dejar constancia de esa configuración
+const PRINT_CHARTS = {
+  'val-canvas': '[data-val-years].active', 'val-div-canvas': '',
+  'er-canvas': '[data-er-view].active, [data-er-color].active', 'erc-canvas': '[data-erc-m].active',
+  'ind-canvas': '[data-chart="ind"].active', 'mom-rel-canvas': '', 'mom-theme-canvas': '',
+  'sys-canvas': '[data-sys-start].active, [data-sys-size].active, [data-sys-w].active, [data-sys-crypto].active',
+};
+const PRINT_CHARTS_KEY = 'print_charts_v1';
+const printWantsCharts = () => { try { return localStorage.getItem(PRINT_CHARTS_KEY) !== '0'; } catch (e) { return true; } };
+// Cada gráfica se convierte en imagen mientras su pestaña está visible (si no, sale en blanco)
+async function printCaptureCharts(sel) {
+  const shots = {}, bg = getComputedStyle(document.body).getPropertyValue('--bg2').trim() || '#0d1420';
+  for (const t of sel) {
+    const tab = document.getElementById('tab-' + t);
+    const ids = Object.keys(PRINT_CHARTS).filter(id => tab && tab.querySelector('#' + id));
+    if (!ids.length) continue;
+    switchTab(t); await delay(500);
+    ids.forEach(id => {
+      const cv = document.getElementById(id), ch = typeof Chart !== 'undefined' ? Chart.getChart(cv) : null;
+      if (!ch || !cv.offsetParent) return;
+      try { ch.resize(); ch.update('none'); } catch (e) {}
+      const legendOff = ch.options?.plugins?.legend?.display === false && ch.config.type === 'line';
+      const legend = legendOff ? ch.data.datasets.map((d, i) => ch.isDatasetVisible(i) ? `<span style="white-space:nowrap;"><span style="display:inline-block;width:10px;height:10px;background:${d.borderColor};border-radius:2px;vertical-align:-1px;"></span> ${d.label}</span>` : '').filter(Boolean).join(' &nbsp; ') : '';
+      const sec = cv.closest('.liq-chart-section, .val-chart-section, .chart-section, .liq-panel, .tab-content');
+      const btns = PRINT_CHARTS[id] ? [...document.querySelectorAll(PRINT_CHARTS[id])].filter(b => sec && sec.contains(b) || id === 'sys-canvas').map(b => b.textContent.trim()) : [];
+      try { shots[id] = { src: cv.toDataURL('image/png'), bg, cap: [legend, btns.length ? 'Configuración: ' + [...new Set(btns)].join(' · ') : ''].filter(Boolean).join(' &nbsp;·&nbsp; ') }; } catch (e) {}
+    });
+  }
+  return shots;
+}
 const printState = { prev: null, busy: false };
 function printSel() {
   try { const s = JSON.parse(localStorage.getItem(PRINT_KEY) || 'null'); if (Array.isArray(s) && s.length) return s; } catch (e) {}
@@ -7684,7 +7732,8 @@ function printSel() {
 function openPrintModal() {
   const sel = printSel();
   document.getElementById('print-tabs').innerHTML = PRINT_TABS.map(([id, label]) =>
-    `<label class="print-opt"><input type="checkbox" value="${id}" ${sel.includes(id) ? 'checked' : ''}> ${label}</label>`).join('');
+    `<label class="print-opt"><input type="checkbox" value="${id}" ${sel.includes(id) ? 'checked' : ''}> ${label}</label>`).join('')
+    + `<label class="print-opt" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);"><input type="checkbox" id="print-charts" ${printWantsCharts() ? 'checked' : ''}> 📈 Incluir las gráficas</label>`;
   document.getElementById('print-modal').style.display = 'flex';
 }
 function closePrintModal() { document.getElementById('print-modal').style.display = 'none'; }
@@ -7694,7 +7743,8 @@ async function printReport() {
   if (printState.busy) return;
   const sel = PRINT_TABS.map(t => t[0]).filter(id => document.querySelector(`#print-tabs input[value="${id}"]`)?.checked);
   if (!sel.length) { printToast('Elige al menos una pestaña'); setTimeout(() => printToast(''), 2000); return; }
-  try { localStorage.setItem(PRINT_KEY, JSON.stringify(sel)); } catch (e) {}
+  const withCharts = !!document.getElementById('print-charts')?.checked;
+  try { localStorage.setItem(PRINT_KEY, JSON.stringify(sel)); localStorage.setItem(PRINT_CHARTS_KEY, withCharts ? '1' : '0'); } catch (e) {}
   closePrintModal();
   printState.busy = true;
   printState.prev = { tab: document.querySelector('.tab-btn.active')?.dataset.tab || 'macro', light: document.body.classList.contains('light'), title: document.title, y: window.scrollY };
@@ -7704,16 +7754,17 @@ async function printReport() {
   if (sel.includes('pension') && typeof renderPensionSystem === 'function') { try { renderPensionSystem(); } catch (e) {} }
   const live = sel.filter(t => !t.startsWith('info'));
   const busy = () => live.some(t => /Calculando…|Calculando\.\.\.|Descargando|Esperando a los datos/.test(document.getElementById('tab-' + t)?.innerText || ''));
-  for (let i = 0; i < 40 && busy(); i++) await delay(500);
+  for (let i = 0; i < 60 && busy(); i++) await delay(500);
+  const shots = withCharts ? await printCaptureCharts(sel) : {};
   switchTab(printState.prev.tab);
-  printApply(sel);
+  printApply(sel, shots);
   printToast('');
   printState.busy = false;
   window.addEventListener('afterprint', printRestore, { once: true });
   setTimeout(() => window.print(), 250);
 }
 
-function printApply(sel) {
+function printApply(sel, shots = {}) {
   const b = document.body;
   b.classList.add('printing', 'light');
   document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('print-on', sel.includes(t.id.slice(4))));
@@ -7723,12 +7774,20 @@ function printApply(sel) {
     `<div class="pc-title">MACRO DASHBOARD · Informe</div>
      <div class="pc-sub">${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}${regime && !/Calculando/.test(regime) ? ' · Régimen: ' + regime : ''}</div>
      <div class="pc-sub">${document.getElementById('last-update')?.innerText || ''}</div>
-     <div class="pc-sub">Incluye: ${sel.map(label).join(' · ')}. Sin gráficas; en la tabla de resultados de las 10, los ${PRINT_ER_QUARTERS} últimos trimestres.</div>`;
+     <div class="pc-sub">Incluye: ${sel.map(label).join(' · ')}. ${Object.keys(shots).length ? `${Object.keys(shots).length} gráficas, con la configuración fija del dashboard` : 'Sin gráficas'}; en la tabla de resultados de las 10, los ${PRINT_ER_QUARTERS} últimos trimestres.</div>`;
   // Título de cada pestaña; cada una empieza en página nueva
   document.querySelectorAll('.print-tab-title').forEach(e => e.remove());
   sel.forEach((id, i) => { const h = document.createElement('div'); h.className = 'print-tab-title' + (i ? ' print-break' : ''); h.textContent = label(id); document.getElementById('tab-' + id).prepend(h); });
-  // Secciones que solo son una gráfica: fuera enteras
+  // Gráficas elegidas: una imagen en lugar del lienzo, con su leyenda y su configuración debajo
+  Object.entries(shots).forEach(([id, sh]) => {
+    const cv = document.getElementById(id), wrap = cv.closest('.liq-chart-wrap, .val-chart-wrap, .chart-wrap, .bt-chart-wrap, .pen-chart-wrap') || cv;
+    const fig = document.createElement('div'); fig.className = 'print-chart';
+    fig.innerHTML = `<img src="${sh.src}" style="background:${sh.bg};">${sh.cap ? `<div class="print-chart-cap">${sh.cap}</div>` : ''}`;
+    wrap.after(fig);
+  });
+  // Secciones que solo son una gráfica que no entra en el informe: fuera enteras
   document.querySelectorAll('.print-on .val-chart-section, .print-on .liq-chart-section, .print-on .chart-section').forEach(sec => {
+    if (sec.querySelector('.print-chart')) return;
     if (sec.querySelector('canvas') && !sec.querySelector('table, .liq-cc, .bt-metric, .card, .reco-alloc, [id$="-table"], [id$="-cards"]')) sec.classList.add('print-hide');
   });
   // Tabla de resultados: solo los últimos trimestres (6 columnas fijas + N trimestres)
@@ -7751,7 +7810,7 @@ function printRestore() {
   if (!p.light) b.classList.remove('light');
   document.querySelectorAll('.print-on').forEach(e => e.classList.remove('print-on'));
   document.querySelectorAll('.print-hide').forEach(e => e.classList.remove('print-hide'));
-  document.querySelectorAll('.print-tab-title').forEach(e => e.remove());
+  document.querySelectorAll('.print-tab-title, .print-chart').forEach(e => e.remove());
   document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; });
   document.title = p.title;
   switchTab(p.tab);
@@ -7762,12 +7821,13 @@ function printRestore() {
 // ─── INIT ────────────────────────────────────────────────────────────────────
 initTheme();
 loadManualFromStorage();
-initMomentum(); // render Pilar 5 from cache if fresh (<24h); otherwise waits for manual button
+initMomentum(); // render Pilar 5 from cache if fresh (<24h); si no, se calcula solo tras cargar las tarjetas (v42)
 try { erInit(); } catch (e) { console.warn('resultados', e); } // v35: resultados de las 10 mayores del S&P 500
 loadCards().then(() => {
   loadIndChart();
   loadAssetChart();
   cycleLoad(); // v40: fase del ciclo (pestaña de pensión)
+  if (!momState.results) loadMomentum(false); // v42: gráficas del Pilar 5 al abrir, sin pulsar el botón
 });
 </script>
 </body>
