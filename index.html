@@ -428,10 +428,41 @@
   .refresh-btn.loading{opacity:.5;pointer-events:none}
   .spinner{display:inline-block;width:10px;height:10px;border:1px solid var(--text3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:4px}
   @keyframes spin{to{transform:rotate(360deg)}}
+  /* v41: informe en PDF */
+  #print-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+  #print-modal .pm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:18px 20px;max-width:420px;width:100%}
+  .print-opt{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 0;cursor:pointer;color:var(--text)}
+  #print-toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:4px;font-size:12px;z-index:1001;display:none;max-width:90vw}
+  #print-cover,.print-tab-title,#print-exit{display:none}
+  body.printing #print-cover{display:block;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--text)}
+  body.printing #print-cover .pc-title{font-family:var(--sans);font-weight:800;font-size:22px;margin-bottom:4px}
+  body.printing #print-cover .pc-sub{font-size:11px;color:var(--text2);line-height:1.6}
+  body.printing .print-tab-title{display:block;font-family:var(--sans);font-weight:800;font-size:18px;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border2)}
+  body.printing #print-exit{display:block;position:fixed;top:10px;right:10px;z-index:1001}
+  body.printing .header,body.printing .tab-nav,body.printing .print-hide,body.printing canvas,body.printing .chart-controls,
+  body.printing .liq-chart-wrap,body.printing .val-chart-wrap,body.printing .chart-wrap,body.printing .bt-chart-wrap,body.printing .pen-chart-wrap,
+  body.printing .tab-content button,body.printing .tab-content select{display:none !important}
+  body.printing .tab-content{display:none !important}
+  body.printing .refresh-btn{display:none !important}
+  body.printing .tab-content.print-on{display:block !important}
+  body.printing::before{display:none}
+  body.printing [style*="overflow-x"]{overflow:visible !important}
+  body.printing table{min-width:0 !important}
+  @media print{
+    @page{size:A4 landscape;margin:9mm}
+    body.printing{background:#fff !important}
+    body.printing .container{max-width:none;padding:0}
+    body.printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body.printing #print-exit,body.printing #print-toast{display:none !important}
+    body.printing .print-break{break-before:page}
+    body.printing .liq-cc,body.printing .card,body.printing .sg-block,body.printing tr,body.printing .pen-reco,body.printing .bt-metric{break-inside:avoid}
+    body.printing .section-title{break-after:avoid}
+  }
 </style>
 </head>
 <body>
 <div class="container">
+  <div id="print-cover"></div>
 
   <!-- HEADER -->
   <div class="header">
@@ -441,6 +472,7 @@
     </div>
     <div class="header-right" style="display:flex;align-items:center;gap:12px;">
       <div class="last-update" id="last-update">Actualizando...</div>
+      <button class="theme-btn" style="width:auto;padding:0 10px;font-size:12px;" onclick="openPrintModal()" title="Imprimir o guardar el informe en PDF (sin gráficas)">🖨️ PDF</button>
       <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
     </div>
   </div>
@@ -1556,6 +1588,12 @@
       </ul>
       <div class="sg-text"><b>Qué se eliminó y por qué</b> (para que no lo eches en falta): el <i>Screener por régimen</i> y los <i>ETFs por régimen</i> desaparecieron porque el Pilar 5 hace lo mismo mejor y en vivo. El <i>Backtest histórico del sistema</i> antiguo (carteras fijas por régimen) también se eliminó: lo sustituye el backtest de la Conclusión, que simula el sistema real mes a mes. Tener dos backtests con resultados distintos solo confundía sobre cuál era "el sistema".</div>
       <div class="sg-text"><b>v32:</b> vuelve el motor de la v30 (los pilares deciden, con las mismas fórmulas y pesos), ahora con activos comprables desde la UE, en euros, con los pilares reconstruidos hacia atrás con sus propios indicadores y con el P1 también como compuerta. La regla de 2 bloques de la v31 se retiró. Nacen las pestañas de cartera por residencia fiscal.</div>
+    </div>
+
+    <div class="sg-block">
+      <div class="sg-title">🖨️ Informe en PDF (v41)</div>
+      <div class="sg-text">El botón <b>🖨️ PDF</b> de la cabecera imprime el estado del dashboard sin gráficas. Eliges las pestañas (por defecto Macro &amp; Liquidez, las dos carteras y la pensión; las de Info y Herramientas, solo si las marcas) y pulsas «Generar PDF». El dashboard abre una a una las pestañas que solo se calculan al abrirlas, espera hasta 20 segundos a que terminen, pasa a tema claro, quita gráficas y botones y abre la ventana de impresión del navegador: elige <b>«Guardar como PDF»</b>. Sale en A4 apaisado, con una portada (fecha, régimen y pestañas incluidas) y cada pestaña en página nueva. En la tabla de resultados de las 10 solo entran los 8 últimos trimestres.</div>
+      <div class="sg-text">Al cerrar la ventana de impresión todo vuelve a como estaba; si en algún móvil no vuelve solo, pulsa «✕ Volver al dashboard» arriba a la derecha. Si lo pides justo al abrir la página, algún dato puede salir aún como «Calculando…» (por ejemplo, la descarga diaria de la SEC tarda un minuto): espera a que cargue y vuelve a generarlo.</div>
     </div>
 
     <div class="sg-block">
@@ -2745,6 +2783,19 @@ Score = 0.25×90 + 0.25×76 + 0.20×89 + 0.30×95
 
 </div>
 
+<div id="print-modal" onclick="if (event.target === this) closePrintModal()">
+  <div class="pm-box">
+    <div style="font-family:var(--sans);font-weight:800;font-size:15px;margin-bottom:4px;">🖨️ Informe en PDF</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Elige qué pestañas incluir. Las gráficas no se imprimen. En la ventana de impresión, elige <b>«Guardar como PDF»</b> como destino.</div>
+    <div id="print-tabs"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="range-btn" onclick="closePrintModal()">Cancelar</button>
+      <button class="range-btn active" onclick="printReport()">Generar PDF</button>
+    </div>
+  </div>
+</div>
+<div id="print-toast"></div>
+<button id="print-exit" class="range-btn active" onclick="printRestore()">✕ Volver al dashboard</button>
 <script>
 const FRED_KEY = '528979df61525633fd879dcbfa710136';
 const FRED_BASE = 'https://api.stlouisfed.org/fred/series/observations';
@@ -7611,6 +7662,101 @@ function renderCycle() {
     </div>
     <div class="liq-cards-compact" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">${[1, 2, 3].map(col).join('')}</div>
     <div class="chart-note" style="padding:8px 18px 12px;">Informativo: es tu escenario, no el sistema. El sistema de momentum de arriba es el que está probado en el backtest. Cambia de fase cuando lo confirmen las señales, no por fechas: puede que no haya deflación (en los años 70 la inflación vino en dos olas). Detalle y umbrales: 📗 Info · Pensión L&amp;G.</div>`;
+}
+
+
+// ─── INFORME EN PDF (v41) ────────────────────────────────────────────────────
+// Botón «🖨️ PDF» de la cabecera: eliges las pestañas, se calculan las que solo se calculan al
+// abrirlas, se ocultan las gráficas y los controles, se pasa a tema claro y se abre la ventana de
+// impresión del navegador («Guardar como PDF»). Al cerrarla, todo vuelve a como estaba.
+const PRINT_TABS = [
+  ['macro', '🌐 Macro & Liquidez', true], ['es', '🇪🇸 Cartera España', true], ['tt', '🌴 Cartera territorial', true],
+  ['pension', '🇬🇧 Pensión L&G', true], ['tools', '🔧 Herramientas', false],
+  ['info', '📚 Info · Macro & Liquidez', false], ['info-pension', '📗 Info · Pensión L&G', false],
+];
+const PRINT_KEY = 'print_tabs_v1';
+const PRINT_ER_QUARTERS = 8; // trimestres que caben en la tabla de resultados impresa
+const printState = { prev: null, busy: false };
+function printSel() {
+  try { const s = JSON.parse(localStorage.getItem(PRINT_KEY) || 'null'); if (Array.isArray(s) && s.length) return s; } catch (e) {}
+  return PRINT_TABS.filter(t => t[2]).map(t => t[0]);
+}
+function openPrintModal() {
+  const sel = printSel();
+  document.getElementById('print-tabs').innerHTML = PRINT_TABS.map(([id, label]) =>
+    `<label class="print-opt"><input type="checkbox" value="${id}" ${sel.includes(id) ? 'checked' : ''}> ${label}</label>`).join('');
+  document.getElementById('print-modal').style.display = 'flex';
+}
+function closePrintModal() { document.getElementById('print-modal').style.display = 'none'; }
+function printToast(t) { const el = document.getElementById('print-toast'); if (!el) return; el.textContent = t; el.style.display = t ? 'block' : 'none'; }
+
+async function printReport() {
+  if (printState.busy) return;
+  const sel = PRINT_TABS.map(t => t[0]).filter(id => document.querySelector(`#print-tabs input[value="${id}"]`)?.checked);
+  if (!sel.length) { printToast('Elige al menos una pestaña'); setTimeout(() => printToast(''), 2000); return; }
+  try { localStorage.setItem(PRINT_KEY, JSON.stringify(sel)); } catch (e) {}
+  closePrintModal();
+  printState.busy = true;
+  printState.prev = { tab: document.querySelector('.tab-btn.active')?.dataset.tab || 'macro', light: document.body.classList.contains('light'), title: document.title, y: window.scrollY };
+  printToast('Preparando el informe: calculando las pestañas elegidas…');
+  // Algunas pestañas solo calculan al abrirlas (pensión, carteras): se visitan una vez
+  for (const t of sel) { switchTab(t); await delay(250); }
+  if (sel.includes('pension') && typeof renderPensionSystem === 'function') { try { renderPensionSystem(); } catch (e) {} }
+  const live = sel.filter(t => !t.startsWith('info'));
+  const busy = () => live.some(t => /Calculando…|Calculando\.\.\.|Descargando|Esperando a los datos/.test(document.getElementById('tab-' + t)?.innerText || ''));
+  for (let i = 0; i < 40 && busy(); i++) await delay(500);
+  switchTab(printState.prev.tab);
+  printApply(sel);
+  printToast('');
+  printState.busy = false;
+  window.addEventListener('afterprint', printRestore, { once: true });
+  setTimeout(() => window.print(), 250);
+}
+
+function printApply(sel) {
+  const b = document.body;
+  b.classList.add('printing', 'light');
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('print-on', sel.includes(t.id.slice(4))));
+  const now = new Date(), label = id => PRINT_TABS.find(t => t[0] === id)[1];
+  const regime = document.getElementById('pen-current-regime')?.innerText || '';
+  document.getElementById('print-cover').innerHTML =
+    `<div class="pc-title">MACRO DASHBOARD · Informe</div>
+     <div class="pc-sub">${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}${regime && !/Calculando/.test(regime) ? ' · Régimen: ' + regime : ''}</div>
+     <div class="pc-sub">${document.getElementById('last-update')?.innerText || ''}</div>
+     <div class="pc-sub">Incluye: ${sel.map(label).join(' · ')}. Sin gráficas; en la tabla de resultados de las 10, los ${PRINT_ER_QUARTERS} últimos trimestres.</div>`;
+  // Título de cada pestaña; cada una empieza en página nueva
+  document.querySelectorAll('.print-tab-title').forEach(e => e.remove());
+  sel.forEach((id, i) => { const h = document.createElement('div'); h.className = 'print-tab-title' + (i ? ' print-break' : ''); h.textContent = label(id); document.getElementById('tab-' + id).prepend(h); });
+  // Secciones que solo son una gráfica: fuera enteras
+  document.querySelectorAll('.print-on .val-chart-section, .print-on .liq-chart-section, .print-on .chart-section').forEach(sec => {
+    if (sec.querySelector('canvas') && !sec.querySelector('table, .liq-cc, .bt-metric, .card, .reco-alloc, [id$="-table"], [id$="-cards"]')) sec.classList.add('print-hide');
+  });
+  // Tabla de resultados: solo los últimos trimestres (6 columnas fijas + N trimestres)
+  document.querySelectorAll('.print-on #er-table tr').forEach(tr => [...tr.children].forEach((td, i) => { if (i >= 6 + PRINT_ER_QUARTERS) td.classList.add('print-hide'); }));
+  // Desplegables abiertos y títulos que se han quedado sin contenido
+  document.querySelectorAll('.print-on details:not([open])').forEach(d => { d.open = true; d.dataset.printOpened = '1'; });
+  document.querySelectorAll('.print-on .section-title').forEach(t => {
+    let el = t.nextElementSibling, any = false;
+    while (el && !el.classList.contains('section-title')) { if (!el.classList.contains('print-hide') && (el.innerText || '').trim()) { any = true; break; } el = el.nextElementSibling; }
+    if (!any) t.classList.add('print-hide');
+  });
+  document.title = 'Macro Dashboard - informe ' + now.toISOString().slice(0, 10);
+  window.scrollTo(0, 0);
+}
+
+function printRestore() {
+  const p = printState.prev; if (!p) return;
+  const b = document.body;
+  b.classList.remove('printing');
+  if (!p.light) b.classList.remove('light');
+  document.querySelectorAll('.print-on').forEach(e => e.classList.remove('print-on'));
+  document.querySelectorAll('.print-hide').forEach(e => e.classList.remove('print-hide'));
+  document.querySelectorAll('.print-tab-title').forEach(e => e.remove());
+  document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; });
+  document.title = p.title;
+  switchTab(p.tab);
+  window.scrollTo(0, p.y || 0);
+  printState.prev = null;
 }
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
