@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Macro Dashboard — Sistema de Regímenes</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <style>
@@ -433,40 +433,96 @@
   #print-modal .pm-box{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:18px 20px;max-width:420px;width:100%}
   .print-opt{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 0;cursor:pointer;color:var(--text)}
   #print-toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:4px;font-size:12px;z-index:1001;display:none;max-width:90vw}
-  #print-cover,.print-tab-title,#print-exit,.print-chart{display:none}
-  body.printing .print-chart{display:block;margin:6px 0 12px;break-inside:avoid}
-  body.printing .print-chart img{display:block;width:100%;height:auto;border-radius:4px;padding:6px}
-  body.printing .print-chart-cap{font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.6}
-  body.printing #print-cover{display:block;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--text)}
-  body.printing #print-cover .pc-title{font-family:var(--sans);font-weight:800;font-size:22px;margin-bottom:4px}
-  body.printing #print-cover .pc-sub{font-size:11px;color:var(--text2);line-height:1.6}
-  body.printing .print-tab-title{display:block;font-family:var(--sans);font-weight:800;font-size:18px;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border2)}
-  body.printing #print-exit{display:block;position:fixed;top:10px;right:10px;z-index:1001}
-  body.printing .header,body.printing .tab-nav,body.printing .print-hide,body.printing canvas,body.printing .chart-controls,
-  body.printing .liq-chart-wrap,body.printing .val-chart-wrap,body.printing .chart-wrap,body.printing .bt-chart-wrap,body.printing .pen-chart-wrap,
-  body.printing .tab-content button,body.printing .tab-content select{display:none !important}
-  body.printing .tab-content{display:none !important}
-  body.printing .refresh-btn{display:none !important}
-  body.printing .tab-content.print-on{display:block !important}
-  body.printing::before{display:none}
-  body.printing [style*="overflow-x"]{overflow:visible !important}
-  body.printing table{min-width:0 !important}
+  /* v44: informe profesional (vista previa e impresión) */
+  #report-view{position:fixed;inset:0;z-index:1500;overflow:auto;background:#3b4048;display:none}
+  body.report-mode #report-view{display:block}
+  body.report-mode{overflow:hidden}
+  .rpt-bar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:#23272d;border-bottom:1px solid #111}
+  .rpt-bar-hint{font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:11px;color:#9aa4b2;margin-left:8px}
+  .rpt-doc{width:210mm;max-width:100%;margin:18px auto 40px;padding:15mm 14mm;background:var(--r-bg);color:var(--text);font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:9pt;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.45);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpt-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* La interfaz del dashboard, neutralizada dentro del informe */
+  .rpt-doc div,.rpt-doc span,.rpt-doc p,.rpt-doc section{background:transparent !important;box-shadow:none !important;border:none !important;border-radius:0 !important;font-family:inherit !important;letter-spacing:normal !important;text-transform:none !important}
+  .rpt-doc div{display:block !important;padding:0 !important;max-height:none !important;overflow:visible !important}
+  .rpt-doc .liq-panel,.rpt-doc .val-chart-section,.rpt-doc .liq-chart-section,.rpt-doc .chart-section,.rpt-doc .layer,.rpt-doc .sg-block{margin:0 0 10px !important}
+  .rpt-doc p{margin:0 0 6px}
+  .rpt-doc b,.rpt-doc strong{font-weight:700}
+  /* Portada */
+  .rpt-cover .rpt-brand{font-size:8pt;font-weight:700;letter-spacing:.22em !important;color:var(--accent)}
+  .rpt-cover h1{font-size:24pt;line-height:1.15;font-weight:700;color:var(--r-head);margin:8px 0 6px;letter-spacing:-.01em}
+  .rpt-cover .rpt-date{font-size:10pt;color:var(--text2);margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--r-head) !important}
+  .rpt-doc .rpt-kpis{display:grid !important;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 16px !important}
+  .rpt-doc .rpt-kpi{background:var(--r-band) !important;padding:8px 10px !important;border-left:3px solid var(--accent) !important}
+  .rpt-doc .rpt-kpi-lab{font-size:7pt;font-weight:600;text-transform:uppercase !important;letter-spacing:.08em !important;color:var(--text3)}
+  .rpt-doc .rpt-kpi-val{font-size:11.5pt;font-weight:700;margin-top:2px;line-height:1.2}
+  .rpt-doc .rpt-toc{margin:4px 0 14px 18px;font-size:9pt;color:var(--text2);columns:2;column-gap:24px}
+  .rpt-doc .rpt-toc li{margin:2px 0}
+  .rpt-doc .rpt-disclaimer{margin-top:16px !important;padding-top:8px !important;border-top:1px solid var(--border) !important;font-size:7.5pt;color:var(--text3)}
+  /* Capítulos */
+  .rpt-doc .rpt-chap-head{border-bottom:2px solid var(--r-head);padding-bottom:6px;margin-bottom:12px}
+  .rpt-doc .rpt-kicker{font-size:7.5pt;font-weight:700;letter-spacing:.14em !important;text-transform:uppercase !important;color:var(--accent)}
+  .rpt-doc h2{font-size:17pt;font-weight:700;line-height:1.2;color:var(--r-head);margin:2px 0 0}
+  .rpt-doc .rpt-chap-sub{font-size:9pt;color:var(--text2);margin-top:2px}
+  .rpt-doc h3{font-size:11pt;font-weight:700;color:var(--r-head);margin:16px 0 6px;break-after:avoid}
+  .rpt-doc h3.rpt-h3big{font-size:13pt;border-bottom:1px solid var(--border);padding-bottom:4px}
+  .rpt-doc h4{font-size:9.5pt;font-weight:700;color:var(--r-head);margin:12px 0 4px;break-after:avoid}
+  /* Elementos del dashboard con estilo de informe */
+  .rpt-doc .ctrl-label{font-size:8pt;color:var(--text2);text-transform:none !important}
+  .rpt-doc .val-chart-head .ctrl-label,.rpt-doc .liq-chart-head .ctrl-label{font-size:9.5pt;font-weight:600;color:var(--r-head)}
+  .rpt-doc .liq-master-label,.rpt-doc .val-master-label,.rpt-doc .axis-label,.rpt-doc .layer-sub,.rpt-doc .senti-label,.rpt-doc .pen-reco-title{font-size:7.5pt;font-weight:600;color:var(--text3);text-transform:uppercase !important;letter-spacing:.06em !important}
+  .rpt-doc .liq-master-state,.rpt-doc .val-master-state,.rpt-doc .regime-name,.rpt-doc .pen-reco-regime{font-size:13pt;font-weight:700;margin:2px 0 4px !important;line-height:1.25}
+  .rpt-doc .liq-master-desc,.rpt-doc .val-master-desc,.rpt-doc .senti-read,.rpt-doc .senti-tactic,.rpt-doc .pen-reco-desc{font-size:9pt;color:var(--text);margin:0 0 8px !important}
+  .rpt-doc .layer-header{margin:12px 0 2px !important}
+  .rpt-doc .layer-title,.rpt-doc .val-chart-head,.rpt-doc .liq-chart-title,.rpt-doc .regime-title,.rpt-doc .sg-title{font-size:10pt;font-weight:700;color:var(--r-head);margin:12px 0 4px !important;break-after:avoid}
+  .rpt-doc .val-chart-head *,.rpt-doc .liq-chart-head *{font-size:inherit}
+  .rpt-doc .axis-row{display:flex !important;gap:10px;align-items:baseline}
+  .rpt-doc .axis-score{font-weight:700}
+  .rpt-doc .chart-note,.rpt-doc .rpt-note,.rpt-doc .rpt-src{font-size:7.5pt;color:var(--text3)}
+  .rpt-doc .rpt-note{margin:2px 0 10px}
+  .rpt-doc .threshold{display:inline !important;margin-right:6px}
+  .rpt-doc .val-sz-grid,.rpt-doc .reco-alloc{display:flex !important;flex-wrap:wrap;gap:4px 14px}
+  /* Tablas */
+  .rpt-doc table{width:100% !important;min-width:0 !important;border-collapse:collapse;font-size:7.8pt;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+  .rpt-doc thead{display:table-header-group}
+  .rpt-doc th{font-weight:600;color:var(--text2);text-align:right;border-bottom:1.5px solid var(--r-head) !important;padding:4px 5px !important;font-size:7.2pt;white-space:normal;position:static !important;background:transparent !important;vertical-align:bottom;text-transform:none !important;letter-spacing:0 !important}
+  .rpt-doc td{padding:3px 5px !important;border-bottom:1px solid var(--border) !important;border-top:none !important;border-left:none !important;border-right:none !important;text-align:right;white-space:nowrap;position:static !important;background:transparent !important;vertical-align:top}
+  .rpt-doc td:first-child,.rpt-doc th:first-child,.rpt-doc td.rpt-l,.rpt-doc th.rpt-l{text-align:left}
+  .rpt-doc td.rpt-wrap{white-space:normal;min-width:36mm}
+  .rpt-doc table.rpt-summary th,.rpt-doc table.rpt-summary td{text-align:left}
+  .rpt-doc table.rpt-ind th{text-align:left}
+  .rpt-doc table.rpt-ind th:nth-child(3){text-align:right}
+  .rpt-doc tbody tr:nth-child(even) td{background:var(--r-band) !important}
+  .rpt-doc tr{break-inside:avoid}
+  .rpt-doc tr.rpt-total td{border-top:1.5px solid var(--r-head) !important;font-weight:700}
+  .rpt-doc table.rpt-keep{break-inside:avoid}
+  .rpt-doc td.rpt-gap{text-align:center !important;color:var(--text3);font-style:italic}
+  .rpt-doc table.rpt-ind td{white-space:normal}
+  .rpt-doc table.rpt-ind td.rpt-c-sig{width:14px;padding-right:0 !important}
+  .rpt-doc table.rpt-ind td.rpt-c-name{width:26%;text-align:left}
+  .rpt-doc table.rpt-ind td.rpt-c-val{width:15%;font-weight:700;text-align:right;white-space:nowrap}
+  .rpt-doc table.rpt-ind td.rpt-c-read{text-align:left;color:var(--text2)}
+  .rpt-doc table.rpt-summary td{white-space:normal}
+  .rpt-doc table.rpt-summary td:nth-child(2){white-space:nowrap}
+  .rpt-doc table.rpt-annual{font-size:7.2pt}
+  .rpt-doc .rpt-dot{display:inline-block !important;width:8px;height:8px;border-radius:50% !important;margin-top:3px}
+  .rpt-doc .rpt-info{display:inline-block;font-weight:700;font-size:8pt}
+  /* Gráficas */
+  .rpt-doc figure.rpt-fig{margin:6px 0 14px;break-inside:avoid}
+  .rpt-doc figure.rpt-fig img{display:block;width:100%;height:auto;border-radius:3px;padding:4px}
+  .rpt-doc figcaption{font-size:7.5pt;color:var(--text3);margin-top:3px}
+  .rpt-newpage{break-before:page}
   @media print{
-    body.printing:not(.print-dark){background:#fff !important}
-    body.printing.print-dark{background:var(--bg) !important}
-    body.printing .container{max-width:none;padding:0}
-    body.printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    body.printing #print-exit,body.printing #print-toast{display:none !important}
-    body.printing .print-break{break-before:page}
-    body.printing .liq-cc,body.printing .card,body.printing .sg-block,body.printing tr,body.printing .pen-reco,body.printing .bt-metric{break-inside:avoid}
-    body.printing .section-title{break-after:avoid}
-    body.printing .val-chart-head,body.printing .print-chart-cap{break-after:avoid}
+    body.report-mode > *:not(#report-view){display:none !important}
+    body.report-mode::before{display:none !important}
+    body.report-mode #report-view{position:static;overflow:visible;background:none}
+    body.report-mode .rpt-bar{display:none !important}
+    body.report-mode .rpt-doc{width:auto;max-width:none;margin:0;padding:0;box-shadow:none}
+    body.report-mode .rpt-cover{break-after:page}
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <div id="print-cover"></div>
 
   <!-- HEADER -->
   <div class="header">
@@ -2811,7 +2867,6 @@ Score = 0.25×90 + 0.25×76 + 0.20×89 + 0.30×95
   </div>
 </div>
 <div id="print-toast"></div>
-<button id="print-exit" class="range-btn active" onclick="printRestore()">✕ Volver al dashboard</button>
 <script>
 const FRED_KEY = '528979df61525633fd879dcbfa710136';
 const FRED_BASE = 'https://api.stlouisfed.org/fred/series/observations';
@@ -7058,7 +7113,7 @@ const ER_HIST = {
   JPM: ['150331,150630,150930,151231,160331,160630,160930,161231,170331,170630,170930,171231,180331,180630,180930,181231,190331,190630,190930,191231,200331,200630,200930,201231,210331,210630,210930,211231,220331,220630,220930,221231,230331,230630,230930,231231,240331,240630,240930,241231,250331,250630,250930,251231,260331,260630', [5914,6290,6804,5434,5520,6200,6286,6727,6448,7029,6732,4232,8712,8316,8380,7066,9179,9652,9080,8520,2865,4687,9443,12136,14300,11948,11687,10365,8282,8649,9737,11032,12622,14472,13151,9355,13419,18149,12898,14034,14643,14987,14393,12977,16494,21155], [24066,23812,22780,22885,23239,24380,24673,24277,24939,25731,25578,24457,27907,27753,27260,25863,29123,28747,29291,28606,28286,33075,29255,29335,32266,30479,29647,29257,30717,30715,32716,34547,38349,41307,39874,38574,41934,50200,42654,42768,45310,44912,46427,45798,49836,57347], [8224,8377,6730,7371,7578,9340,8939,8679,8341,9749,9556,8254,10662,10572,10689,8841,11233,11342,11405,10886,3210,5660,11769,15176,17697,15097,14111,12657,10063,10865,12001,13237,15967,17586,16733,11326,17293,23435,16978,17375,18408,18284,18743,17160,20479,27516]],
   LLY: ['150331,150630,150930,151231,160331,160630,160930,161231,170331,170630,170930,171231,180331,180630,180930,181231,190331,190630,190930,191231,200331,200630,200930,201231,210331,210630,210930,211231,220331,220630,220930,221231,230331,230630,230930,231231,240331,240630,240930,241231,250331,250630,250930,251231,260331,260630', [530,601,800,478,440,748,778,772,-111,1008,556,-1657,1217,-260,1150,1125,4242,1327,1254,1496,1457,1412,1208,2117,1355,1390,1110,1726,1903,953,1452,1938,1345,1763,-57,2189,2243,2967,970,4410,2759,5661,5583,6638,7396,7095], [4645,4979,4960,5376,4865,5405,5192,5761,4515,5092,4961,5406,4964,5585,5307,5638,5092,5637,5477,6114,5860,5499,5741,7440,6806,6740,6773,8000,7810,6488,6942,7302,6960,8312,9499,9353,8768,11303,11439,13533,12729,15558,17601,19292,19799,22974], [618,680,1048,445,567,945,971,794,61,1261,592,392,1366,42,1341,932,731,1466,1406,1663,1680,1644,1437,2469,1476,1594,1245,1840,2054,1091,1566,2096,1530,2089,427,2508,2536,3517,1588,5038,3456,6777,7232,8266,8850,9247]],
 };
-const ER_LIVE_KEY = 'er_live_v3'; // v37: + valor en bolsa · v39: + PER forward
+const ER_LIVE_KEY = 'er_live_v4'; // v37: + valor en bolsa · v39: + PER forward
 const erState = { view: 'ni', color: 'yoy', data: null, live: null, loading: false, chart: null };
 // v42: al abrir, siempre «Beneficio neto» y verde/rojo frente al año anterior (configuración fija)
 
@@ -7125,6 +7180,29 @@ async function erLoadLive(force) {
       live.yahoo[c.sym] = m;
     } catch (e) {}
   }));
+  // v44: desde diciembre de 2026 Yahoo ya no da el valor en bolsa ni el PER forward en esa API. Se toman
+  // de su buscador público «largest_market_cap» (una sola petición para las 10) y el valor en bolsa a
+  // cierre de trimestre se reconstruye como precio de cierre × acciones actuales (aproximado)
+  if (ER_CO.some(c => live.mcap[c.sym] == null || live.fpe[c.sym] == null)) {
+    try {
+      const j = await proxyFetch('https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?formatted=false&scrIds=largest_market_cap&count=250');
+      const q = j?.finance?.result?.[0]?.quotes || [];
+      ER_CO.forEach(c => {
+        const x = q.find(o => o.symbol === c.sym); if (!x) return;
+        const day = x.regularMarketTime ? new Date(x.regularMarketTime * 1000).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+        if (live.mcap[c.sym] == null && x.marketCap > 0) live.mcap[c.sym] = { v: x.marketCap / 1e6, date: day };
+        if (live.fpe[c.sym] == null && x.forwardPE > 0) live.fpe[c.sym] = { v: x.forwardPE, date: day };
+        if (x.sharesOutstanding > 0) (live.shares = live.shares || {})[c.sym] = x.sharesOutstanding;
+      });
+    } catch (e) {}
+    await Promise.all(ER_CO.filter(c => !Object.keys(live.qmcap[c.sym] || {}).length && live.shares?.[c.sym]).map(async c => {
+      try {
+        const j = await proxyFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${c.sym}?range=3y&interval=1mo`);
+        const r = j.chart.result[0], cl = r.indicators.quote[0].close;
+        r.timestamp.forEach((t, i) => { const d = new Date(t * 1000), mth = d.getUTCMonth(); if (cl[i] == null || mth % 3 !== 2) return; (live.qmcap[c.sym] = live.qmcap[c.sym] || {})[(d.getUTCFullYear() - 2015) * 4 + Math.floor(mth / 3)] = cl[i] * live.shares[c.sym] / 1e6; });
+      } catch (e) {}
+    }));
+  }
   const lastH = ER_HIST.NVDA[1].length - 1;
   for (const c of ER_CO) {
     if (live.secOk === false) break;
@@ -7357,13 +7435,13 @@ function renderEarnings() {
     const jump = X.jumpNow ? ' ⇡' : '';
     const tipF = `PER forward ${nf(X.fpe)} (Yahoo, ${X.fdate}): beneficio previsto $${erB(X.fE)}B${P.e != null ? ` frente a $${erB(P.e)}B en los últimos 12 meses` : ''}.${X.jumpNow ? ' ⇡ Yahoo acaba de pasar al ejercicio siguiente: el salto del beneficio previsto no cuenta como revisión.' : ''}`;
     const tipG = X.g == null ? '' : X.g < 0 ? 'Los analistas esperan MENOS beneficio que el de los últimos 12 meses: normalmente porque este incluye ganancias de inversiones (revalorización de participaciones) que no se repiten' : 'Crecimiento que el PER forward ya da por hecho';
-    const tipR = !X.c3 && X.jumpNow ? 'En los últimos 3 meses solo está el salto por cambio de ejercicio de Yahoo: la revisión no se puede medir hasta el próximo dato' : X.c3 ? `Beneficio previsto: ${pc(X.d3)} desde ${X.c3.from}${X.d12 != null ? ` · ${pc(X.d12)} desde ${X.c12.from}` : ''}${X.d30 != null ? ` · ${pc(X.d30)} desde ${X.c30.from}` : ''}${X.c3.jumps ? ' · sin contar el salto por cambio de ejercicio' : ''}` : 'Sin dato de hace unos 3 meses';
+    const tipR = !X.c3 && X.jumpNow ? 'En los últimos 3 meses solo está el salto por cambio de ejercicio de Yahoo: la revisión no se puede medir hasta el próximo dato' : X.c3 ? `Beneficio previsto: ${pc(X.d3)} desde ${X.c3.from}${X.d12 != null ? ` · ${pc(X.d12)} desde ${X.c12.from}` : ''}${X.d30 != null ? ` · ${pc(X.d30)} desde ${X.c30.from}` : ''}${X.c3.jumps ? ' · sin contar el salto por cambio de ejercicio' : ''}` : X.c30 ? `Beneficio previsto: ${pc(X.d30)} desde ${X.c30.from}. Aún no hay dato de hace 3 meses: el dashboard guarda uno propio en cada visita` : 'Sin dato de hace unos 3 meses: el dashboard guarda uno propio en cada visita';
     return `<td title="${tipF}" style="font-weight:700;color:${perColor(X.fpe) || 'var(--text3)'};">${nf(X.fpe)}${jump}</td>`
       + `<td title="${tipG}" style="color:${X.g == null ? 'var(--text3)' : X.g < 0 ? 'var(--yellow)' : 'var(--text2)'};">${X.g == null ? '—' : pr(X.g)}</td>`
-      + `<td title="${tipR}" style="border-right:2px solid var(--border2);font-weight:700;color:${erRevCol(X.d3) || 'var(--text3)'};">${X.d3 == null ? '—' : pc(X.d3)}</td>`;
+      + `<td title="${tipR}" style="border-right:2px solid var(--border2);font-weight:700;color:${erRevCol(X.d3 ?? X.d30) || 'var(--text3)'};">${X.d3 != null ? pc(X.d3) : X.d30 != null ? pc(X.d30) + '<span style="font-weight:400;color:var(--text3);"> 30d</span>' : '—'}</td>`;
   };
   const rows = ER_CO.map(c => `<tr><td style="position:sticky;left:0;background:var(--bg2);text-align:left;color:var(--text);white-space:nowrap;">${c.name}</td>${perCells(c)}${cols.map(k => cell(get(c.sym, k), get(c.sym, k - lagT), k, c)).join('')}</tr>`).join('');
-  const tot = `<tr style="border-top:2px solid var(--border2);"><td style="position:sticky;left:0;background:var(--bg2);text-align:left;color:var(--text);font-weight:700;">Las 10</td><td style="color:var(--text2);font-weight:700;">${perAll != null ? bill(mSum) : '—'}</td><td style="font-weight:700;color:${perColor(perAll) || 'var(--text3)'};">${perAll != null ? perAll.toFixed(1).replace('.', ',') : '—'}</td><td style="font-weight:700;color:${perColor(FA.fpe) || 'var(--text3)'};">${FA.fpe != null ? nf(FA.fpe) : '—'}</td><td style="font-weight:700;color:var(--text2);">${FA.g != null ? pr(FA.g) : '—'}</td><td style="border-right:2px solid var(--border2);font-weight:700;color:${erRevCol(FA.d3) || 'var(--text3)'};">${FA.d3 != null ? pc(FA.d3) : '—'}</td>${cols.map(k => {
+  const tot = `<tr style="border-top:2px solid var(--border2);"><td style="position:sticky;left:0;background:var(--bg2);text-align:left;color:var(--text);font-weight:700;">Las 10</td><td style="color:var(--text2);font-weight:700;">${perAll != null ? bill(mSum) : '—'}</td><td style="font-weight:700;color:${perColor(perAll) || 'var(--text3)'};">${perAll != null ? perAll.toFixed(1).replace('.', ',') : '—'}</td><td style="font-weight:700;color:${perColor(FA.fpe) || 'var(--text3)'};">${FA.fpe != null ? nf(FA.fpe) : '—'}</td><td style="font-weight:700;color:var(--text2);">${FA.g != null ? pr(FA.g) : '—'}</td><td style="border-right:2px solid var(--border2);font-weight:700;color:${erRevCol(FA.d3 ?? FA.d30) || 'var(--text3)'};">${FA.d3 != null ? pc(FA.d3) : FA.d30 != null ? pc(FA.d30) + '<span style="font-weight:400;color:var(--text3);"> 30d</span>' : '—'}</td>${cols.map(k => {
     if (!complete(k)) return '<td style="color:var(--text3);">—</td>';
     const v = f === 'mg' ? sum(k, 'op') / sum(k, 'rev') * 100 : sum(k, f), p = k >= lagT ? (f === 'mg' ? sum(k - lagT, 'op') / sum(k - lagT, 'rev') * 100 : sum(k - lagT, f)) : null;
     return `<td style="font-weight:700;color:${p == null ? 'var(--text)' : v >= p ? 'var(--green)' : 'var(--red)'};">${f === 'mg' ? v.toFixed(0) + '%' : erB(v)}</td>`;
@@ -7743,6 +7821,32 @@ function openPrintModal() {
 function closePrintModal() { document.getElementById('print-modal').style.display = 'none'; }
 function printToast(t) { const el = document.getElementById('print-toast'); if (!el) return; el.textContent = t; el.style.display = t ? 'block' : 'none'; }
 
+// ─── INFORME PROFESIONAL (v44) ───────────────────────────────────────────────
+// En vez de imprimir la pantalla, se compone un documento aparte (A4 vertical): portada con resumen
+// ejecutivo, un capítulo por pilar (cada uno empieza en página nueva), tarjetas convertidas en tablas,
+// gráficas como imágenes con su configuración, tablas completas sin cortes y cabecera/pie con página.
+// Se muestra como vista previa y se abre la ventana de impresión («Guardar como PDF»).
+const RPT_PALETTE = {
+  light: '--text:#1b2230;--text2:#4a5466;--text3:#7a8496;--border:#d9dee6;--border2:#c9d1dc;--green:#00873a;--yellow:#a87400;--red:#c92a5c;--orange:#d9480f;--blue:#1971c2;--accent:#0b6e80;--r-head:#0f2a4a;--r-band:#f4f6f9;--r-bg:#ffffff',
+  dark: '--text:#e2e8f0;--text2:#a9b4c4;--text3:#7d889a;--border:#263142;--border2:#33405a;--green:#00e676;--yellow:#ffd740;--red:#ff5252;--orange:#ff9100;--blue:#4dabf7;--accent:#00e5ff;--r-head:#e6edf7;--r-band:#111a27;--r-bg:#0a0f18',
+};
+const rptState = { title: null, bg: 'light' };
+const rptEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rptTxt = el => {
+  if (!el) return '';
+  let out = '';
+  const walk = n => {
+    if (n.nodeType === 3) { out += n.nodeValue; return; }
+    if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    if (n.tagName === 'BR') { out += ' '; return; }
+    const block = /^(DIV|P|LI|TR|TD|TH|H\d|SECTION|TABLE|UL|OL|HEADER|FIGURE)$/.test(n.tagName);
+    if (block) out += ' '; n.childNodes.forEach(walk); if (block) out += ' ';
+  };
+  walk(el);
+  return out.replace(/\s+/g, ' ').trim();
+};
+const rptColorOf = el => el ? (el.style?.color || '') : '';
+
 async function printReport() {
   if (printState.busy) return;
   const sel = PRINT_TABS.map(t => t[0]).filter(id => document.querySelector(`#print-tabs input[value="${id}"]`)?.checked);
@@ -7752,83 +7856,245 @@ async function printReport() {
   try { localStorage.setItem(PRINT_KEY, JSON.stringify(sel)); localStorage.setItem(PRINT_CHARTS_KEY, withCharts ? '1' : '0'); localStorage.setItem(PRINT_BG_KEY, bg); } catch (e) {}
   closePrintModal();
   printState.busy = true;
-  printState.prev = { tab: document.querySelector('.tab-btn.active')?.dataset.tab || 'macro', light: document.body.classList.contains('light'), title: document.title, y: window.scrollY };
+  const prevTab = document.querySelector('.tab-btn.active')?.dataset.tab || 'macro';
   printToast('Preparando el informe: calculando las pestañas elegidas…');
-  // Algunas pestañas solo calculan al abrirlas (pensión, carteras): se visitan una vez
   for (const t of sel) { switchTab(t); await delay(250); }
   if (sel.includes('pension') && typeof renderPensionSystem === 'function') { try { renderPensionSystem(); } catch (e) {} }
   const live = sel.filter(t => !t.startsWith('info'));
   const busy = () => live.some(t => /Calculando…|Calculando\.\.\.|Descargando|Esperando a los datos/.test(document.getElementById('tab-' + t)?.innerText || ''));
   for (let i = 0; i < 60 && busy(); i++) await delay(500);
+  printToast('Componiendo el informe…');
   const shots = withCharts ? await printCaptureCharts(sel) : {};
-  switchTab(printState.prev.tab);
-  printApply(sel, shots, bg);
+  switchTab(prevTab);
+  try { buildReport(sel, shots, bg); } catch (e) { console.error(e); printToast('No se pudo componer el informe: ' + e.message); printState.busy = false; return; }
   printToast('');
   printState.busy = false;
-  window.addEventListener('afterprint', printRestore, { once: true });
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => window.print(), 600);
 }
 
-function printApply(sel, shots = {}, bg = 'light') {
-  const b = document.body;
-  b.classList.add('printing');
-  if (bg === 'dark') { b.classList.remove('light'); b.classList.add('print-dark'); } else b.classList.add('light');
-  // Página: en oscuro también se pintan los márgenes (fondo de la hoja)
-  let ps = document.getElementById('print-page-style');
-  if (!ps) { ps = document.createElement('style'); ps.id = 'print-page-style'; document.head.appendChild(ps); }
-  ps.textContent = bg === 'dark'
-    ? `@media print{@page{size:A4 landscape;margin:9mm;background:${getComputedStyle(b).getPropertyValue('--bg').trim() || '#080c12'}}html{background:var(--bg) !important}}`
-    : '@media print{@page{size:A4 landscape;margin:9mm}}';
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('print-on', sel.includes(t.id.slice(4))));
-  const now = new Date(), label = id => PRINT_TABS.find(t => t[0] === id)[1];
-  const regime = document.getElementById('pen-current-regime')?.innerText || '';
-  document.getElementById('print-cover').innerHTML =
-    `<div class="pc-title">MACRO DASHBOARD · Informe</div>
-     <div class="pc-sub">${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}${regime && !/Calculando/.test(regime) ? ' · Régimen: ' + regime : ''}</div>
-     <div class="pc-sub">${document.getElementById('last-update')?.innerText || ''}</div>
-     <div class="pc-sub">Incluye: ${sel.map(label).join(' · ')}. ${Object.keys(shots).length ? `${Object.keys(shots).length} gráficas, con la configuración fija del dashboard` : 'Sin gráficas'}; en la tabla de resultados de las 10, los ${PRINT_ER_QUARTERS} últimos trimestres.</div>`;
-  // Título de cada pestaña; cada una empieza en página nueva
-  document.querySelectorAll('.print-tab-title').forEach(e => e.remove());
-  sel.forEach((id, i) => { const h = document.createElement('div'); h.className = 'print-tab-title' + (i ? ' print-break' : ''); h.textContent = label(id); document.getElementById('tab-' + id).prepend(h); });
-  // Gráficas elegidas: una imagen en lugar del lienzo, con su leyenda y su configuración debajo
-  Object.entries(shots).forEach(([id, sh]) => {
-    const cv = document.getElementById(id), wrap = cv.closest('.liq-chart-wrap, .val-chart-wrap, .chart-wrap, .bt-chart-wrap, .pen-chart-wrap') || cv;
-    const fig = document.createElement('div'); fig.className = 'print-chart';
-    fig.innerHTML = `<img src="${sh.src}" style="background:${sh.bg};">${sh.cap ? `<div class="print-chart-cap">${sh.cap}</div>` : ''}`;
-    wrap.after(fig);
+// ── Conversión de una pestaña del dashboard a contenido de informe ──
+function rptMarkHidden(root) {
+  root.querySelectorAll('*').forEach(el => { if (getComputedStyle(el).display === 'none') el.setAttribute('data-rpt-hide', '1'); });
+}
+function rptCardsToTable(cards) {
+  const rows = cards.map(card => {
+    const c = card.cloneNode(true);
+    const take = sel => { const e = c.querySelector(sel); if (!e) return null; e.remove(); return e; };
+    const nameEl = take('.liq-cc-name, .card-name'), srcEl = take('.card-source');
+    const valEl = take('.liq-cc-value, .card-value'), subEl = take('.liq-cc-sub');
+    const thrEl = take('.card-thresholds');
+    let sig = '';
+    const dot = c.querySelector('.liq-dot, .status-dot, .info-i');
+    if (dot) {
+      if (dot.classList.contains('info-i')) sig = `<i class="rpt-info" style="color:${dot.style.color || 'var(--text3)'}">i</i>`;
+      else { const col = dot.style.background || (dot.classList.contains('dot-green') ? 'var(--green)' : dot.classList.contains('dot-yellow') ? 'var(--yellow)' : dot.classList.contains('dot-red') ? 'var(--red)' : 'var(--text3)'); sig = `<i class="rpt-dot" style="background:${col}"></i>`; }
+    }
+    c.querySelectorAll('.liq-dot, .status-dot, .info-i, .manual-badge, .manual-input-row, input, button, .spinner').forEach(e => e.remove());
+    const rest = rptTxt(c);
+    const valColor = valEl ? (valEl.style.color || valEl.querySelector('[style*="color"]')?.style.color || '') : '';
+    const thr = thrEl ? [...thrEl.children].map(x => rptTxt(x)).filter(Boolean).join(' · ') : '';
+    const read = [rptTxt(subEl), rest].filter(Boolean).join(' — ');
+    return `<tr><td class="rpt-c-sig">${sig}</td><td class="rpt-c-name"><b>${rptEsc(rptTxt(nameEl))}</b>${srcEl ? `<div class="rpt-src">${rptEsc(rptTxt(srcEl))}</div>` : ''}</td>`
+      + `<td class="rpt-c-val" style="${valColor ? 'color:' + valColor : ''}">${rptEsc(rptTxt(valEl)) || '—'}</td>`
+      + `<td class="rpt-c-read">${rptEsc(read)}${thr ? `<div class="rpt-src">Umbrales: ${rptEsc(thr)}</div>` : ''}</td></tr>`;
+  }).join('');
+  const t = document.createElement('table');
+  t.className = 'rpt-table rpt-ind';
+  t.innerHTML = `<thead><tr><th></th><th>Indicador</th><th>Valor</th><th>Lectura</th></tr></thead><tbody>${rows}</tbody>`;
+  return t;
+}
+function rptClean(node, shots) {
+  // Gráficas: imagen con su configuración, o fuera
+  node.querySelectorAll('canvas').forEach(cv => {
+    const wrap = cv.closest('.liq-chart-wrap, .val-chart-wrap, .chart-wrap, .bt-chart-wrap, .pen-chart-wrap') || cv;
+    const sh = shots[cv.id];
+    if (sh) { const fig = document.createElement('figure'); fig.className = 'rpt-fig'; fig.innerHTML = `<img src="${sh.src}" style="background:${sh.bg}">${sh.cap ? `<figcaption>${sh.cap}</figcaption>` : ''}`; wrap.replaceWith(fig); }
+    else wrap.remove();
   });
-  // Secciones que solo son una gráfica que no entra en el informe: fuera enteras
-  document.querySelectorAll('.print-on .val-chart-section, .print-on .liq-chart-section, .print-on .chart-section').forEach(sec => {
-    if (sec.querySelector('.print-chart')) return;
-    if (sec.querySelector('canvas') && !sec.querySelector('table, .liq-cc, .bt-metric, .card, .reco-alloc, [id$="-table"], [id$="-cards"]')) sec.classList.add('print-hide');
+  node.querySelectorAll('[data-rpt-hide], button, select, input, textarea, script, style, .chart-controls, .manual-input-row, .liq-gauge, .val-gauge, .senti-bar, .axis-bar, .liq-gauge-labels, .val-gauge-labels, .spinner, .ind-toggles, #ind-toggles').forEach(e => e.remove());
+  // Notas que solo remiten a la pestaña de Información
+  node.querySelectorAll('.chart-note, .ctrl-label').forEach(e => { if (/pestaña\s+📚|Información\s*→|Info ·|📚 Info|📗 Info/.test(rptTxt(e)) && rptTxt(e).length < 220) e.remove(); });
+  node.querySelectorAll('.ctrl-label').forEach(e => { const t = rptTxt(e); if (t.length < 30 && /:$/.test(t)) e.remove(); });
+  // Tarjetas → tabla
+  const groups = new Map();
+  node.querySelectorAll('.liq-cc, .indicator-card').forEach(card => { if (card.parentElement.closest('.liq-cc, .indicator-card')) return; const p = card.parentElement; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(card); });
+  groups.forEach((cards, parent) => { const t = rptCardsToTable(cards); cards[0].before(t); cards.forEach(c => c.remove()); });
+  // Tablas: sin anchos mínimos, cabeceras fijas ni scroll; las muy largas, resumidas
+  node.querySelectorAll('table').forEach(t => {
+    t.classList.add('rpt-table'); t.style.minWidth = ''; t.style.width = '';
+    const body = t.tBodies[0];
+    if (body && body.rows.length > 45) { const rows = [...body.rows], n = rows.length; rows.slice(25, n - 10).forEach(r => r.remove()); const tr = document.createElement('tr'); tr.innerHTML = `<td colspan="${rows[0].cells.length}" class="rpt-gap">… ${n - 35} filas intermedias omitidas …</td>`; rows[n - 10].before(tr); }
   });
-  // Tabla de resultados: solo los últimos trimestres (6 columnas fijas + N trimestres)
-  document.querySelectorAll('.print-on #er-table tr').forEach(tr => [...tr.children].forEach((td, i) => { if (i >= 6 + PRINT_ER_QUARTERS) td.classList.add('print-hide'); }));
-  // Desplegables abiertos y títulos que se han quedado sin contenido
-  document.querySelectorAll('.print-on details:not([open])').forEach(d => { d.open = true; d.dataset.printOpened = '1'; });
-  document.querySelectorAll('.print-on .section-title').forEach(t => {
-    let el = t.nextElementSibling, any = false;
-    while (el && !el.classList.contains('section-title')) { if (!el.classList.contains('print-hide') && (el.innerText || '').trim()) { any = true; break; } el = el.nextElementSibling; }
-    if (!any) t.classList.add('print-hide');
+  // Columnas de texto a la izquierda, números a la derecha; textos largos pueden partirse
+  const isNum = t => !t || /^[—–-]$/.test(t) || /^[−+\-–]?\$?[\d.,]+\s*(%|pp|x|B|M|d|bps|años?)?(\s*\(.*\))?(\s*30d)?$/.test(t);
+  node.querySelectorAll('table').forEach(t => {
+    const left = {};
+    [...t.querySelectorAll('tbody tr')].forEach(r => [...r.cells].forEach((c, i) => { const x = rptTxt(c); if (!isNum(x)) { c.classList.add('rpt-l'); left[i] = (left[i] || 0) + 1; } if (x.length > 26) c.classList.add('rpt-wrap'); }));
+    const n = t.tBodies[0]?.rows.length || 1;
+    t.querySelectorAll('thead th').forEach((th, i) => { if ((left[i] || 0) >= n / 2) th.classList.add('rpt-l'); });
   });
+  // Estilos en línea que son de la interfaz (fondos, bordes, sombras, tamaños, scroll)
+  [node, ...node.querySelectorAll('[style]')].forEach(e => {
+    if (!e.style || e.tagName === 'IMG' || e.classList?.contains('rpt-dot') || e.classList?.contains('rpt-info')) return;
+    ['background', 'backgroundColor', 'border', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight', 'boxShadow', 'borderRadius', 'minWidth', 'maxWidth', 'maxHeight', 'height', 'overflow', 'overflowX', 'overflowY', 'position', 'left', 'top', 'zIndex', 'fontFamily', 'fontSize', 'letterSpacing', 'textTransform', 'gridTemplateColumns', 'padding', 'margin'].forEach(k => { if (e.style[k]) e.style[k] = ''; });
+  });
+  node.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  node.querySelectorAll('a').forEach(a => { a.removeAttribute('href'); a.removeAttribute('target'); });
+  // Contenedores vacíos
+  for (let pass = 0; pass < 3; pass++) node.querySelectorAll('div, span, p').forEach(e => { if (!e.querySelector('img, table, figure, .rpt-dot, .rpt-info') && !rptTxt(e)) e.remove(); });
+  return node;
+}
+function rptSplitTitle(st, fallbackKicker) {
+  const sub = st.querySelector('span'); const subTxt = sub ? rptTxt(sub).replace(/^·\s*/, '') : '';
+  const c = st.cloneNode(true); c.querySelectorAll('span').forEach(x => x.remove());
+  const title = rptTxt(c);
+  const m = title.match(/^Pilar\s+(\d)\s*·\s*(.+)$/);
+  return m ? { kicker: 'Pilar ' + m[1], title: m[2], sub: subTxt } : { kicker: fallbackKicker, title, sub: subTxt };
+}
+// Tablas de resultados de las 10 pensadas para papel: valoración, 8 trimestres y la historia anual completa
+function rptErTables() {
+  const src = document.querySelector('#er-table table'); const D = erState.data;
+  if (!src || !D) return '';
+  const head = [...src.tHead.rows[0].cells], rows = [...src.tBodies[0].rows, ...(src.tFoot ? [...src.tFoot.rows] : [])];
+  const cell = (c, tag = 'td') => `<${tag} style="${c.style.color ? 'color:' + c.style.color + ';' : ''}${c.style.fontWeight ? 'font-weight:' + c.style.fontWeight : ''}">${rptEsc(rptTxt(c))}</${tag}>`;
+  const pick = idx => `<table class="rpt-table rpt-keep"><thead><tr>${idx.map(i => `<th>${rptEsc(rptTxt(head[i]))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${/^Las 10/.test(rptTxt(r.cells[0])) ? ' class="rpt-total"' : ''}>${idx.map(i => r.cells[i] ? cell(r.cells[i]) : '<td></td>').join('')}</tr>`).join('')}</tbody></table>`;
+  const nq = Math.min(8, head.length - 6), qIdx = [0, ...Array.from({ length: nq }, (_, i) => 6 + i)];
+  // Histórico anual (años naturales completos) y últimos 12 meses
+  const keys = ER_CO.flatMap(c => Object.keys(D[c.sym] || {}).map(Number)), kMax = Math.max(...keys);
+  const lastFull = Math.floor((kMax + 1) / 4) - 1; // último año con sus 4 trimestres
+  const years = Array.from({ length: lastFull + 1 }, (_, y) => y);
+  const yv = (s, y) => { let t = 0; for (let q = 0; q < 4; q++) { const r = D[s]?.[y * 4 + q]; if (!r || r.ni == null) return null; t += r.ni; } return t; };
+  const ttm = s => { let t = 0; for (let j = 0; j < 4; j++) { const r = D[s]?.[kMax - j]; if (!r || r.ni == null) return null; t += r.ni; } return t; };
+  const fmt = v => v == null ? '—' : (v / 1000).toFixed(1).replace('.', ',');
+  const col = (v, p) => v == null || p == null ? '' : v > p ? 'color:var(--green)' : v < p ? 'color:var(--red)' : '';
+  const line = (name, f, cls = '') => `<tr${cls}><td>${name}</td>${years.map(y => { const v = f(y), p = y ? f(y - 1) : null; return `<td style="${col(v, p)}">${fmt(v)}</td>`; }).join('')}<td style="font-weight:700">${fmt(f('ttm'))}</td></tr>`;
+  const sumAll = y => { let t = 0; for (const c of ER_CO) { const v = y === 'ttm' ? ttm(c.sym) : yv(c.sym, y); if (v == null) return null; t += v; } return t; };
+  const annual = `<table class="rpt-table rpt-keep rpt-annual"><thead><tr><th>Miles de M$</th>${years.map(y => `<th>${2015 + y}</th>`).join('')}<th>12 meses<br><span class="rpt-src">a ${erLabel(kMax)}</span></th></tr></thead><tbody>`
+    + ER_CO.map(c => line(c.name, y => y === 'ttm' ? ttm(c.sym) : yv(c.sym, y))).join('') + line('<b>Las 10</b>', sumAll, ' class="rpt-total"') + '</tbody></table>';
+  return `<h4>Valor en bolsa, PER y previsiones de los analistas</h4>${pick([0, 1, 2, 3, 4, 5])}
+    <h4>Beneficio neto por trimestre · últimos ${nq} trimestres (miles de M$)</h4>${pick(qIdx)}
+    <h4>Beneficio neto anual desde 2015 (miles de M$)</h4>${annual}
+    <div class="rpt-note">Verde/rojo: más/menos que el periodo anterior. Años naturales; para Nvidia y Broadcom, trimestres fiscales asignados al trimestre natural más cercano. Fuente: SEC EDGAR (10-Q/10-K) y Yahoo Finance.</div>`;
+}
+
+function buildReport(sel, shots, bg) {
+  const now = new Date(), dateTxt = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const label = id => PRINT_TABS.find(t => t[0] === id)[1].replace(/^\S+\s/, '');
+  // Marcas en el dashboard original antes de clonar (lo oculto, saltos de página, tabla de resultados)
+  sel.forEach(id => rptMarkHidden(document.getElementById('tab-' + id)));
+  document.getElementById('er-cards')?.closest('.val-chart-section, .liq-chart-section, .chart-section, .liq-panel')?.setAttribute('data-rpt-break', 'Resultados de las 10 mayores del S&P 500');
+  const ercBox = document.getElementById('erc-cards')?.parentElement; if (ercBox) ercBox.setAttribute('data-rpt-break', 'Monitor de circularidad');
+  document.getElementById('er-table')?.setAttribute('data-rpt-er', '1');
+  const erHTML = sel.includes('macro') ? rptErTables() : '';
+  // Capítulos: cada «section-title» abre uno; los pilares y cada pestaña empiezan en página nueva
+  const chapters = [];
+  sel.forEach(id => {
+    const tab = document.getElementById('tab-' + id).cloneNode(true);
+    let cur = null;
+    [...tab.children].forEach(ch => {
+      if (ch.getAttribute('data-rpt-hide')) return;
+      if (ch.classList.contains('section-title')) {
+        const t = rptSplitTitle(ch, label(id));
+        cur = { tab: id, ...t, nodes: [], page: id === 'macro' || !chapters.some(c => c.tab === id) };
+        chapters.push(cur);
+      } else {
+        if (!cur) { cur = { tab: id, kicker: label(id), title: label(id), sub: '', nodes: [], page: true }; chapters.push(cur); }
+        cur.nodes.push(ch);
+      }
+    });
+  });
+  // Limpiar marcas del original
+  document.querySelectorAll('[data-rpt-hide], [data-rpt-break], [data-rpt-er]').forEach(e => { e.removeAttribute('data-rpt-hide'); e.removeAttribute('data-rpt-break'); e.removeAttribute('data-rpt-er'); });
+  let num = 0;
+  const body = chapters.map(ch => {
+    const wrap = document.createElement('div');
+    ch.nodes.forEach(n => wrap.appendChild(n));
+    wrap.querySelectorAll('[data-rpt-er]').forEach(e => { e.innerHTML = erHTML; e.setAttribute('data-rpt-keep', '1'); });
+    // Subcapítulos con página propia (resultados de las 10, circularidad)
+    wrap.querySelectorAll('[data-rpt-break]').forEach(e => {
+      const name = e.getAttribute('data-rpt-break'), head = [...e.querySelectorAll('.ctrl-label, b')].find(x => rptTxt(x).startsWith(name.slice(0, 14)));
+      let sub = '';
+      if (head) { const t = rptTxt(head.closest('.ctrl-label') || head); sub = t.slice(t.indexOf(name.slice(0, 14)) + name.length).replace(/^[\s—·:–-]+/, ''); (head.closest('.ctrl-label') || head).remove(); }
+      const h = document.createElement('h3'); h.className = 'rpt-newpage rpt-h3big'; h.textContent = name; e.before(h);
+      if (sub) { const d = document.createElement('p'); d.className = 'rpt-chap-sub'; d.textContent = sub.charAt(0).toUpperCase() + sub.slice(1); h.after(d); }
+    });
+    const keepEr = [...wrap.querySelectorAll('[data-rpt-keep]')].map(e => { const ph = document.createElement('aside'); ph.className = 'rpt-er-ph'; e.replaceWith(ph); return [ph, e]; });
+    rptClean(wrap, shots);
+    keepEr.forEach(([ph, e]) => { const d = document.createElement('div'); d.innerHTML = e.innerHTML; ph.replaceWith(d); });
+    if (ch.page) num++;
+    return `<section class="rpt-chapter${ch.page ? ' rpt-newpage' : ''}">
+      ${ch.page ? `<header class="rpt-chap-head"><div class="rpt-kicker">${rptEsc(ch.kicker)}</div><h2>${rptEsc(ch.title)}</h2>${ch.sub ? `<div class="rpt-chap-sub">${rptEsc(ch.sub)}</div>` : ''}</header>` : `<h3 class="rpt-h3big">${rptEsc(ch.title)}</h3>${ch.sub ? `<div class="rpt-chap-sub">${rptEsc(ch.sub)}</div>` : ''}`}
+      ${wrap.innerHTML}
+    </section>`;
+  }).join('');
+  // Portada: resumen ejecutivo con el estado de cada pilar
+  const st = id => { const e = document.getElementById(id); return { t: rptTxt(e), c: rptColorOf(e) }; };
+  const first = t => { const m = (t || '').match(/^(.{20,260}?[.!?])(\s|$)/); return m ? m[1] : (t || '').slice(0, 260); };
+  const rows = [
+    ['Pilar 1 · Liquidez', st('liq-state'), rptTxt(document.getElementById('liq-desc'))],
+    ['Pilar 2 · Valoración', st('val-state'), rptTxt(document.getElementById('val-desc'))],
+    ['Pilar 3 · Régimen macro', st('regime-name'), rptTxt(document.getElementById('regime-desc'))],
+    ['Pilar 4 · Sentimiento', { t: rptTxt(document.getElementById('senti-read')).split('·')[0], c: '' }, rptTxt(document.getElementById('senti-read'))],
+    ['Pilar 5 · Momentum', st('mom-state'), rptTxt(document.getElementById('mom-desc'))],
+  ];
+  const sys = st('sys-state'), cyc = document.querySelector('#cyc-panel .liq-master-state'), pens = st('pensys-state');
+  const kpi = (lab, v, c, note) => `<div class="rpt-kpi"><div class="rpt-kpi-lab">${lab}</div><div class="rpt-kpi-val" style="${c ? 'color:' + c : ''}">${rptEsc(v || '—')}</div>${note ? `<div class="rpt-kpi-note">${rptEsc(note)}</div>` : ''}</div>`;
+  const toc = chapters.filter(c => c.page).map(c => `<li><span>${rptEsc(c.kicker !== c.title ? c.kicker + ' · ' + c.title : c.title)}</span></li>`).join('');
+  const cover = `<section class="rpt-cover">
+    <div class="rpt-brand">MACRO DASHBOARD</div>
+    <h1>Informe de situación macro y de mercado</h1>
+    <div class="rpt-date">${dateTxt} · ${now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} h</div>
+    <div class="rpt-kpis">
+      ${kpi('Lectura del entorno', sys.t, sys.c, '')}
+      ${kpi('Régimen macro', st('regime-name').t, st('regime-name').c, '')}
+      ${kpi('Valoración', st('val-state').t, st('val-state').c, '')}
+      ${cyc ? kpi('Fase del ciclo', rptTxt(cyc).replace(/^Fase \d · /, ''), cyc.style.color, '') : kpi('Liquidez', st('liq-state').t, st('liq-state').c, '')}
+    </div>
+    <h3>Resumen ejecutivo</h3>
+    <table class="rpt-table rpt-summary"><thead><tr><th>Pilar</th><th>Estado</th><th>Lectura</th></tr></thead><tbody>
+      ${rows.map(([n, s, d]) => `<tr><td><b>${n}</b></td><td style="font-weight:700;${s.c ? 'color:' + s.c : ''}">${rptEsc(s.t || '—')}</td><td>${rptEsc(first(d))}</td></tr>`).join('')}
+      <tr class="rpt-total"><td><b>Conclusión del sistema</b></td><td style="font-weight:700;${sys.c ? 'color:' + sys.c : ''}">${rptEsc(sys.t || '—')}</td><td>${rptEsc(first(rptTxt(document.getElementById('sys-desc'))))}</td></tr>
+    </tbody></table>
+    ${rptTxt(document.getElementById('sys-portfolio')) ? `<h4>Cartera del mes según el sistema</h4><p>${rptEsc(rptTxt(document.getElementById('sys-portfolio')))}</p>` : ''}
+    ${sel.includes('pension') && pens.t && !/Calculando/.test(pens.t) ? `<h4>Pensión L&amp;G</h4><p><b style="${pens.c ? 'color:' + pens.c : ''}">${rptEsc(pens.t)}</b> — ${rptEsc(first(rptTxt(document.getElementById('pensys-desc'))))}</p>` : ''}
+    <h4>Contenido</h4><ol class="rpt-toc">${toc}</ol>
+    <div class="rpt-disclaimer">Informe generado automáticamente desde el Macro Dashboard con datos públicos (FRED, Yahoo Finance, SEC EDGAR, multpl y otros) en la fecha indicada. Uso personal e informativo: no constituye asesoramiento financiero.</div>
+  </section>`;
+  // Documento y página (cabecera, pie y fondo)
+  let rv = document.getElementById('report-view');
+  if (!rv) { rv = document.createElement('div'); rv.id = 'report-view'; document.body.appendChild(rv); }
+  rv.innerHTML = `<div class="rpt-bar"><button class="range-btn active" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button><button class="range-btn" onclick="reportSetBg(rptState.bg === 'dark' ? 'light' : 'dark')">⬜/⬛ Cambiar fondo</button><button class="range-btn" onclick="reportClose()">✕ Cerrar</button><span class="rpt-bar-hint">En la ventana de impresión: destino «Guardar como PDF» y «Gráficos de fondo» activado</span></div>
+    <div class="rpt-doc">${cover}${body}</div>`;
+  rptState.title = rptState.title || document.title;
   document.title = 'Macro Dashboard - informe ' + now.toISOString().slice(0, 10);
-  window.scrollTo(0, 0);
+  rptState.date = now.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  reportSetBg(bg);
+  document.body.classList.add('report-mode');
+  rv.scrollTop = 0;
 }
-
-function printRestore() {
-  const p = printState.prev; if (!p) return;
-  const b = document.body;
-  b.classList.remove('printing', 'print-dark');
-  if (p.light) b.classList.add('light'); else b.classList.remove('light');
-  document.getElementById('print-page-style')?.remove();
-  document.querySelectorAll('.print-on').forEach(e => e.classList.remove('print-on'));
-  document.querySelectorAll('.print-hide').forEach(e => e.classList.remove('print-hide'));
-  document.querySelectorAll('.print-tab-title, .print-chart').forEach(e => e.remove());
-  document.querySelectorAll('details[data-print-opened]').forEach(d => { d.open = false; delete d.dataset.printOpened; });
-  document.title = p.title;
-  switchTab(p.tab);
-  window.scrollTo(0, p.y || 0);
-  printState.prev = null;
+function reportSetBg(bg) {
+  rptState.bg = bg;
+  const doc = document.querySelector('#report-view .rpt-doc'); if (!doc) return;
+  doc.setAttribute('style', RPT_PALETTE[bg]);
+  doc.classList.toggle('rpt-dark', bg === 'dark');
+  const pageBg = bg === 'dark' ? '#0a0f18' : '#ffffff', ink = bg === 'dark' ? '#7d889a' : '#7a8496';
+  let ps = document.getElementById('rpt-page-style');
+  if (!ps) { ps = document.createElement('style'); ps.id = 'rpt-page-style'; document.head.appendChild(ps); }
+  const box = `font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:7.5pt;color:${ink}`;
+  ps.textContent = `@media print{
+    @page{size:A4 portrait;margin:15mm 14mm 15mm 14mm;background:${pageBg};
+      @top-left{content:"Macro Dashboard · Informe de situación";${box}}
+      @top-right{content:"${rptState.date}";${box}}
+      @bottom-left{content:"Uso personal · no es asesoramiento financiero";${box}}
+      @bottom-right{content:"Página " counter(page) " de " counter(pages);${box}}}
+    @page:first{@top-left{content:none}@top-right{content:none}}
+    html,body.report-mode{background:${pageBg} !important}}`;
+}
+function reportClose() {
+  document.body.classList.remove('report-mode');
+  const rv = document.getElementById('report-view'); if (rv) rv.innerHTML = '';
+  document.getElementById('rpt-page-style')?.remove();
+  if (rptState.title) { document.title = rptState.title; rptState.title = null; }
 }
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
