@@ -1808,10 +1808,10 @@
       <div class="sg-title">🗂️ Las 5 tarjetas, una a una</div>
       <table class="sg-table">
         <tr><th>Tarjeta</th><th>Qué es</th><th>Cómo leerla</th></tr>
-        <tr><td><b>Shiller CAPE</b> (peso 50%)</td><td>Precio del S&P dividido entre la media de los últimos 10 años de beneficios ajustados por inflación.</td><td>• 🟢 &lt;17 = en línea con la media histórica o barato<br>• 🟡 17-25 = sobre la media<br>• 🟠 25-35 = muy caro (2007 hizo techo en 27)<br>• 🔴 &gt;35 = zona burbuja (2021: 38 · récord 1999: 44)<br>• La tarjeta muestra el percentil histórico aproximado</td></tr>
+        <tr><td><b>Shiller CAPE</b> (peso 50%)</td><td>Precio del S&P dividido entre la media de los últimos 10 años de beneficios ajustados por inflación.</td><td>• 🟢 &lt;17 = en línea con la media histórica o barato<br>• 🟡 17-25 = sobre la media<br>• 🟠 25-35 = muy caro (2007 hizo techo en 27)<br>• 🔴 &gt;35 = zona burbuja (2021: 38 · récord 1999: 44)<br>• La tarjeta muestra el percentil sobre todo el histórico de Shiller (desde 1881)<br>• Fuente: dataset de Robert Shiller/Yale (GitHub), llevado al cierre de hoy del S&amp;P 500; respaldo multpl.com</td></tr>
         <tr><td><b>Buffett Indicator</b> (peso 30%)</td><td>Capitalización bursátil total USA (Wilshire 5000) dividida entre el PIB nominal.</td><td>• 🟢 ~80% = media histórica<br>• 🟡 100-140% = caro<br>• 🔴 &gt;140% = niveles solo vistos en 1999 y post-2020<br>• Hoy en zona extrema (&gt;200%)</td></tr>
         <tr><td><b>Equity Risk Premium</b> (peso 20%)</td><td>Earnings yield del S&P (1/PER) menos el yield del Treasury a 10 años.</td><td>• 🟢 &gt;4% = la bolsa compensa generosamente vs bonos<br>• 🟡 2-4% = prima razonable/baja<br>• 🔴 &lt;1% = casi sin prima (¿para qué asumir riesgo?)<br>• ⚠ Negativo = la bolsa rinde MENOS que el bono sin riesgo (anomalía de 1999)</td></tr>
-        <tr><td><b>PER S&P 500</b> (informativa, marcador "I")</td><td>Precio / beneficios de los últimos 12 meses. NO puntúa en el score (el CAPE ya captura la valoración); su valor está en compararlo con el CAPE.</td><td>• El marcador "I" indica informativa (coloreado por su valor: 🟢 &lt;18 · 🟡 18-25 · 🟠 25-30 · 🔴 &gt;30)<br>• Si CAPE &gt;&gt; PER (ratio &gt;1.4) = los beneficios actuales están inflados vs su media de 10 años (márgenes en máximos, típico de techos de ciclo)<br>• Si PER &gt;&gt; CAPE = los beneficios actuales están hundidos (típico de suelos, ej. 2009)</td></tr>
+        <tr><td><b>PER S&P 500</b> (informativa, marcador "I")</td><td>Precio / beneficios de los últimos 12 meses. NO puntúa en el score (el CAPE ya captura la valoración); su valor está en compararlo con el CAPE.</td><td>• El marcador "I" indica informativa (coloreado por su valor: 🟢 &lt;18 · 🟡 18-25 · 🟠 25-30 · 🔴 &gt;30)<br>• Si CAPE &gt;&gt; PER (ratio &gt;1.4) = los beneficios actuales están inflados vs su media de 10 años (márgenes en máximos, típico de techos de ciclo)<br>• Si PER &gt;&gt; CAPE = los beneficios actuales están hundidos (típico de suelos, ej. 2009)<br>• Fuente: precio actual del S&amp;P 500 / último BPA 12 meses publicado en el dataset de Shiller (va con 2-3 meses de retraso)</td></tr>
         <tr><td><b>Beneficios / PIB</b> (informativa, marcador "I")</td><td>Beneficios empresariales después de impuestos de EE.UU. (FRED · CP) entre el PIB nominal, trimestral. Es el margen de toda la economía: el margen neto del S&amp;P 500 no tiene fuente gratuita con histórico. NO puntúa en el score.</td><td>• El marcador "I" se colorea por la dirección: 🟢 se amplían · 🟡 se estrechan este trimestre · 🔴 se estrechan 2 trimestres seguidos<br>• Debajo: cambio en el trimestre y en un año, y percentil desde 1947<br>• Márgenes altos sostienen el PER; si se estrechan, el mismo precio pasa a ser más caro<br>• Se publica unos 2 meses después de cada trimestre y luego se revisa</td></tr>
       </table>
     </div>
@@ -1860,7 +1860,7 @@
 
     <div class="sg-block">
       <div class="sg-title">📊 Cómo leer las 2 gráficas</div>
-      <div class="sg-text"><b>Gráfica 1 (CAPE histórico):</b> la línea morada es el CAPE mensual (fuente: multpl.com, con anclas históricas de respaldo si la fuente no responde). Las líneas horizontales discontinuas marcan los picos históricos con su etiqueta en el borde derecho:</div>
+      <div class="sg-text"><b>Gráfica 1 (CAPE histórico):</b> la línea morada es el CAPE mensual desde 1881 (fuente: dataset de Robert Shiller/Yale publicado en GitHub; respaldo multpl.com y, si nada responde, anclas históricas). La tarjeta del CAPE lleva el último mes de Shiller al cierre de hoy del S&P 500 (CAPE × precio hoy / precio medio de ese mes). Las líneas horizontales discontinuas marcan los picos históricos con su etiqueta en el borde derecho:</div>
       <ul class="rg-list">
         <li>Pico 1999 (récord): 44</li>
         <li>Pico 2021: 38</li>
@@ -2529,7 +2529,7 @@
       <table class="sg-table">
         <tr><th>Pilar</th><th>Cómo se reconstruye</th><th>Sustitutos y huecos</th></tr>
         <tr><td><b>P1</b></td><td>Las 5 piezas con sus pesos: EFFR − IORB (30%) · repo TGCR − IORB (25%) · cola del repo P99 (15%) · DXY a 3 meses (15%) · Δ liquidez neta a 3 meses (15%)</td><td>• Antes de 2018 no existe el repo TGCR: se usa el <b>diferencial TED</b> (el canario de 2007-2008)<br>• Antes de julio de 2021 el suelo es el IOER; antes de octubre de 2008 no había suelo y esa pieza no cuenta (el resto se repondera)</td></tr>
-        <tr><td><b>P2</b></td><td>CAPE (50%) · Buffett = Wilshire 5000 / PIB (30%) · prima de riesgo = 1/PER − bono 10 años (20%)</td><td>• CAPE y PER mensuales de multpl.com<br>• El PIB se usa con 4 meses de retraso (cuando ya estaba publicado)</td></tr>
+        <tr><td><b>P2</b></td><td>CAPE (50%) · Buffett = Wilshire 5000 / PIB (30%) · prima de riesgo = 1/PER − bono 10 años (20%)</td><td>• CAPE y PER mensuales de Shiller/Yale (GitHub); respaldo multpl.com<br>• El PIB se usa con 4 meses de retraso (cuando ya estaba publicado)</td></tr>
         <tr><td><b>P3</b></td><td>La misma clasificación por votos: ISM, curva 10Y−2Y, cobre/oro · PCE, IPC, inflación esperada 5Y5Y</td><td>• ISM de una tabla histórica mensual<br>• ISM, IPC y PCE con un mes de retraso (se publican el mes siguiente)</td></tr>
         <tr><td><b>P4</b></td><td>VIX · estructura VIX/VIX3M · diferencial high yield · Fear &amp; Greed cripto</td><td>• FRED solo da 3 años del high yield: antes de 2023 se estima con el diferencial Baa (×1,9, su relación media)<br>• Fear &amp; Greed cripto desde 2018<br>• CNN Fear &amp; Greed y put/call no tienen histórico gratuito: no entran en el backtest</td></tr>
       </table>
@@ -5725,9 +5725,85 @@ async function loadLiqChart() {
 const valState = { years: 50, chart: null };
 const valuation = { cape:null, buffett:null, erp:null, per:null, margin:null, score:null, sizing:null };
 
-// Recent CAPE values for fallback (updated periodically; multpl.com is the live source)
-// As of June 2026: CAPE ~40-41 per the public data sources
-const CAPE_RECENT_FALLBACK = { value: 40.5, date: '2026-06-01' };
+// Último recurso si no responde ninguna fuente (ni hay dato bueno guardado en este navegador)
+// Shiller nov-2026: CAPE 39,4 · PER (BPA 12m a sep-2026) 26,0
+const CAPE_RECENT_FALLBACK = { value: 39.4, date: '2026-11-01' };
+const PER_RECENT_FALLBACK = { value: 26.0, date: '2026-09-01' };
+
+// ── Shiller (Yale) vía GitHub · v47 ──────────────────────────────────────────
+// multpl.com devuelve error 521 desde dic-2026. Se usa el dataset público de Robert Shiller
+// (el mismo ie_data del que bebe multpl), que el proyecto datasets/s-and-p-500 republica cada
+// mes en GitHub. GitHub permite leerlo directamente desde el navegador (CORS abierto): no pasa
+// por el Worker ni hace falta tocarlo. jsDelivr es un espejo del mismo fichero.
+// Columnas útiles: Date, SP500 (media mensual), Earnings (BPA 12m, «as reported»), PE10 (CAPE).
+const SHILLER_URLS = [
+  'https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv',
+  'https://cdn.jsdelivr.net/gh/datasets/s-and-p-500@main/data/data.csv'
+];
+const SHILLER_KEY = 'shiller_v1';
+const VAL_LAST_KEY = 'val_last_good_v1';
+const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ymTxt = ym => MES_CORTO[+ym.slice(5, 7) - 1] + '-' + ym.slice(0, 4);
+function parseShillerCsv(txt) {
+  const lines = (txt || '').trim().split(/\r?\n/);
+  if (lines.length < 100) return [];
+  const h = lines[0].split(',').map(s => s.trim().toLowerCase());
+  const iD = h.indexOf('date'), iP = h.indexOf('sp500'), iE = h.indexOf('earnings'), iC = h.indexOf('pe10');
+  if (iD < 0 || iP < 0 || iC < 0) return [];
+  const num = s => { const v = parseFloat(s); return isNaN(v) ? null : v; };
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const c = lines[i].split(',');
+    const ym = (c[iD] || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(ym)) continue;
+    const p = num(c[iP]); if (!p) continue;
+    rows.push([ym, p, iE >= 0 ? num(c[iE]) : null, num(c[iC])]); // [mes, precio medio, BPA 12m, CAPE]
+  }
+  return rows;
+}
+let _shillerP = null;
+function getShiller() {
+  if (_shillerP) return _shillerP;
+  _shillerP = (async () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(SHILLER_KEY) || 'null');
+      if (c && Date.now() - c.ts < 12 * 3600e3 && c.rows?.length > 1000) return c.rows;
+    } catch(e) {}
+    for (const u of SHILLER_URLS) {
+      try {
+        const r = await fetch(u, { cache: 'no-cache' });
+        if (!r.ok) continue;
+        const rows = parseShillerCsv(await r.text());
+        if (rows.length > 1000) {
+          try { localStorage.setItem(SHILLER_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch(e) {}
+          return rows;
+        }
+      } catch(e) {}
+    }
+    _shillerP = null; // permite reintentar en la siguiente carga
+    return null;
+  })();
+  return _shillerP;
+}
+// PER mensual = precio / BPA 12m. Los últimos meses aún sin BPA publicado usan el último BPA
+// conocido (máx. 6 meses), igual que hacía multpl con su dato «actual».
+function shillerPerMap(rows) {
+  const m = {}; let lastE = null, lastEi = -99;
+  rows.forEach((r, i) => {
+    if (r[2] > 0) { lastE = r[2]; lastEi = i; }
+    if (lastE && i - lastEi <= 6) m[r[0]] = r[1] / lastE;
+  });
+  return m;
+}
+// Último cierre del S&P 500 (para llevar el CAPE/PER mensual al día de hoy)
+async function spxLive() {
+  try {
+    const j = await proxyFetch('https://query1.finance.yahoo.com/v8/finance/chart/^GSPC?interval=1d&range=5d');
+    const m = j?.chart?.result?.[0]?.meta;
+    if (m?.regularMarketPrice > 0) return { price: m.regularMarketPrice, time: (m.regularMarketTime || 0) * 1000 };
+  } catch(e) {}
+  return null;
+}
 
 function setValRange(btn) {
   valState.years = parseInt(btn.dataset.valYears);
@@ -5742,17 +5818,37 @@ async function loadValuation() {
   cards.innerHTML = '<div class="val-card"><span class="spinner"></span> Cargando valoración...</div>';
   const safe = async (fn) => { try { return await fn(); } catch(e) { return null; } };
 
-  // 1. Shiller CAPE — try multpl.com (CSS-scrape) with fallback to recent value
-  try {
-    const html = await proxyFetchText('https://www.multpl.com/shiller-pe');
-    if (html) {
-      // Parse: looking for "Current Shiller PE Ratio is XX.XX"
-      const m = html.match(/Current Shiller PE Ratio is\s*([\d.]+)/i) || html.match(/<div id="current">\s*([\d.]+)/);
-      if (m) valuation.cape = { value: parseFloat(m[1]), date: 'live', source: 'multpl.com' };
+  // 1. Shiller CAPE y PER — v47: fuente principal Shiller/Yale (GitHub), llevada al cierre de hoy
+  //    del S&P 500; respaldo multpl.com; después, el último dato bueno guardado; después, snapshot.
+  valuation.cape = null; valuation.per = null;
+  const [shRows, spx] = await Promise.all([safe(getShiller), safe(spxLive)]);
+  if (shRows && shRows.length) {
+    let lc = null; for (let i = shRows.length - 1; i >= 0; i--) if (shRows[i][3] > 0) { lc = shRows[i]; break; }
+    if (lc) {
+      const scale = spx ? spx.price / lc[1] : 1;
+      const v = lc[3] * scale;
+      const hist = shRows.filter(r => r[3] > 0).map(r => r[3]);
+      const pct = Math.round(hist.filter(x => x < v).length / hist.length * 100);
+      valuation.cape = { value: v, date: lc[0], pct, source: 'Shiller/Yale (GitHub) · ' + ymTxt(lc[0]) + (spx ? ' llevado al cierre actual' : '') };
     }
-  } catch(e) {}
+    let le = null; for (let i = shRows.length - 1; i >= 0; i--) if (shRows[i][2] > 0) { le = shRows[i]; break; }
+    if (le) {
+      const px = spx ? spx.price : shRows[shRows.length - 1][1];
+      valuation.per = { value: px / le[2], date: le[0], eps: le[2], source: 'Shiller/Yale · BPA 12m a ' + ymTxt(le[0]) + (spx ? ' · precio actual' : '') };
+    }
+  }
+  if (!valuation.cape) {
+    try {
+      const html = await proxyFetchText('https://www.multpl.com/shiller-pe');
+      const m = html && (html.match(/Current Shiller PE Ratio is\s*([\d.]+)/i) || html.match(/<div id="current">\s*([\d.]+)/));
+      if (m) valuation.cape = { value: parseFloat(m[1]), date: 'live', source: 'multpl.com (respaldo)' };
+    } catch(e) {}
+  }
+  let lastGood = null; try { lastGood = JSON.parse(localStorage.getItem(VAL_LAST_KEY) || 'null'); } catch(e) {}
   if (!valuation.cape || isNaN(valuation.cape.value)) {
-    valuation.cape = { ...CAPE_RECENT_FALLBACK, source: 'snapshot (multpl.com no accesible)' };
+    valuation.cape = lastGood?.cape
+      ? { ...lastGood.cape, source: 'último dato bueno (' + new Date(lastGood.ts).toLocaleDateString('es-ES') + ') · fuentes no accesibles' }
+      : { ...CAPE_RECENT_FALLBACK, source: 'snapshot ' + ymTxt(CAPE_RECENT_FALLBACK.date) + ' (fuentes no accesibles)' };
   }
   await delay(120);
 
@@ -5781,16 +5877,25 @@ async function loadValuation() {
     valuation.buffett = { value: ratio, wilshire, gdp: gdpData.value, source: 'Wilshire ^W5000 / FRED GDP' };
   }
 
-  // ERP: earnings yield (1/PER) − 10Y yield
-  // Need PER first. Pull it from multpl.com or use regular PE approximation.
-  try {
-    const html = await proxyFetchText('https://www.multpl.com/s-p-500-pe-ratio');
-    if (html) {
-      const m = html.match(/Current S&P 500 PE Ratio is\s*([\d.]+)/i) || html.match(/<div id="current">\s*([\d.]+)/);
-      if (m) valuation.per = { value: parseFloat(m[1]), source: 'multpl.com' };
-    }
-  } catch(e) {}
-  if (!valuation.per) valuation.per = { value: 25.3, source: 'snapshot' };
+  // ERP: earnings yield (1/PER) − 10Y yield. PER ya calculado arriba con Shiller; si no, multpl.
+  if (!valuation.per) {
+    try {
+      const html = await proxyFetchText('https://www.multpl.com/s-p-500-pe-ratio');
+      const m = html && (html.match(/Current S&P 500 PE Ratio is\s*([\d.]+)/i) || html.match(/<div id="current">\s*([\d.]+)/));
+      if (m) valuation.per = { value: parseFloat(m[1]), source: 'multpl.com (respaldo)' };
+    } catch(e) {}
+  }
+  if (!valuation.per) {
+    valuation.per = lastGood?.per
+      ? { ...lastGood.per, source: 'último dato bueno (' + new Date(lastGood.ts).toLocaleDateString('es-ES') + ')' }
+      : { ...PER_RECENT_FALLBACK, source: 'snapshot ' + ymTxt(PER_RECENT_FALLBACK.date) };
+  }
+  // Guarda el último dato bueno (solo si viene de una fuente real, no de otro respaldo)
+  if (!/snapshot|último dato/.test(valuation.cape.source) && !/snapshot|último dato/.test(valuation.per.source)) {
+    try { localStorage.setItem(VAL_LAST_KEY, JSON.stringify({ ts: Date.now(),
+      cape: { value: valuation.cape.value, date: valuation.cape.date, pct: valuation.cape.pct },
+      per: { value: valuation.per.value, date: valuation.per.date } })); } catch(e) {}
+  }
   await delay(120);
 
   if (valuation.per && tnx) {
@@ -5924,7 +6029,8 @@ function renderValuationCards() {
   // Shiller CAPE (peso 50%)
   if (valuation.cape) {
     const c = valuation.cape.value;
-    const pct = c > 44 ? 99 : c > 35 ? 97 : c > 30 ? 90 : c > 25 ? 80 : c > 20 ? 65 : c > 17 ? 50 : 30;
+    // v47: percentil real sobre todo el histórico de Shiller (desde 1881) cuando está disponible
+    const pct = valuation.cape.pct != null ? valuation.cape.pct : c > 44 ? 99 : c > 35 ? 97 : c > 30 ? 90 : c > 25 ? 80 : c > 20 ? 65 : c > 17 ? 50 : 30;
     const stress = c > 35 ? 90 : c > 25 ? 65 : c > 20 ? 40 : c > 15 ? 25 : 10;
     items.push({ stress,
       name: 'Shiller CAPE · peso 50%',
@@ -5954,7 +6060,7 @@ function renderValuationCards() {
       sub: `EY ${valuation.erp.earningsYield.toFixed(2)}% − T10Y ${valuation.erp.tnx.toFixed(2)}%`,
       read: e < 0 ? '⚠ La bolsa rinde MENOS que el bono' : e < 1 ? 'Casi sin prima por riesgo' : e < 2.5 ? 'Prima baja vs media' : e < 4 ? 'Prima razonable' : 'Prima alta (compensa bien)' });
   } else {
-    items.push({ stress: null, name: 'Equity Risk Premium · peso 20%', value: 'N/D', sub: 'multpl.com/FRED no accesible', read: '' });
+    items.push({ stress: null, name: 'Equity Risk Premium · peso 20%', value: 'N/D', sub: 'Shiller/FRED no accesible', read: '' });
   }
   // PER (informativa — marcador I coloreado por valor)
   if (valuation.per) {
@@ -5993,7 +6099,12 @@ function renderValuationCards() {
 async function getCapeSeries() {
   if (valState.capeSeries) return valState.capeSeries;
   let series = [];
+  // v47: Shiller/Yale vía GitHub (desde 1881); multpl solo de respaldo
   try {
+    const rows = await getShiller();
+    if (rows) series = rows.filter(r => r[3] > 0).map(r => ({ x: new Date(+r[0].slice(0, 4), +r[0].slice(5, 7) - 1, 15).getTime(), y: r[3] }));
+  } catch(e) {}
+  if (!series.length) try {
     const html = await proxyFetchText('https://www.multpl.com/shiller-pe/table/by-month');
     if (html) {
       const re = /<td[^>]*>([A-Z][a-z]{2})\s+\d+,\s+(\d{4})<\/td>\s*<td[^>]*>([\d.]+)/g;
@@ -6012,7 +6123,7 @@ async function getCapeSeries() {
       ['1946-01', 14.0], ['1966-01', 24.1], ['1974-12', 8.3], ['1987-09', 18.3], ['1990-10', 14.8],
       ['1999-12', 44.2], ['2002-09', 21.7], ['2007-10', 27.5], ['2009-03', 13.3], ['2015-01', 27.4],
       ['2018-01', 33.3], ['2020-03', 24.8], ['2021-11', 38.6], ['2022-09', 27.3], ['2023-12', 31.0],
-      ['2024-12', 36.5], ['2025-06', 37.8], ['2026-06', 40.5]
+      ['2024-12', 36.5], ['2025-06', 37.8], ['2026-06', 40.5], ['2026-11', 39.4]
     ];
     series = anchors.map(([d,y]) => ({ x: new Date(d + '-15').getTime(), y }));
     series._isFallback = true;
@@ -6025,7 +6136,12 @@ async function getCapeSeries() {
 async function getPerSeries() {
   if (valState.perSeries) return valState.perSeries;
   let series = [];
+  // v47: precio / BPA 12m del dataset de Shiller; multpl solo de respaldo
   try {
+    const rows = await getShiller();
+    if (rows) { const pm = shillerPerMap(rows); series = Object.keys(pm).sort().map(k => ({ x: new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 15).getTime(), y: pm[k] })); }
+  } catch(e) {}
+  if (!series.length) try {
     const html = await proxyFetchText('https://www.multpl.com/s-p-500-pe-ratio/table/by-month');
     if (html) {
       const re = /<td[^>]*>([A-Z][a-z]{2})\s+\d+,\s+(\d{4})<\/td>\s*<td[^>]*>([\d.]+)/g;
@@ -6584,7 +6700,8 @@ async function sysLoadData(progress) {
   const assets = MOM_UNIVERSE.filter(u => u.tier).map(u => u.sym);
   try {
     const c = JSON.parse(localStorage.getItem(SYS_CACHE) || 'null');
-    if (c && Date.now() - c.ts < 24*3600*1000 && assets.every(s => c.d.px?.[s] && Object.keys(c.d.px[s]).length >= 24)) return c.d;
+    // v47: una caché guardada sin CAPE (cuando multpl falló) no vale: se vuelve a descargar
+    if (c && Date.now() - c.ts < 24*3600*1000 && assets.every(s => c.d.px?.[s] && Object.keys(c.d.px[s]).length >= 24) && Object.keys(c.d.cape || {}).length >= 24) return c.d;
   } catch(e) {}
   const ymKey = ms => { const d = new Date(ms); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
   const toMap = arr => { const m = {}; (arr || []).forEach(p => { if (p.y != null && !isNaN(p.y)) m[ymKey(p.x)] = p.y; }); return m; };
@@ -6602,8 +6719,18 @@ async function sysLoadData(progress) {
     const m = {}; rows.forEach(r => { if (+r[2] >= 2000) m[r[2] + '-' + String(mon[r[1]]).padStart(2, '0')] = parseFloat(r[3]); });
     return m;
   };
-  step('CAPE (multpl)'); try { d.cape = await multpl('shiller-pe'); } catch(e) {}
-  step('PER (multpl)'); try { d.pe = await multpl('s-p-500-pe-ratio'); } catch(e) {}
+  // v47: CAPE y PER mensuales de Shiller/Yale (GitHub); multpl solo si falla
+  step('CAPE y PER (Shiller/Yale)');
+  try {
+    const rows = await getShiller();
+    if (rows) {
+      rows.forEach(r => { if (r[3] > 0 && r[0] >= '2000') d.cape[r[0]] = r[3]; });
+      const pm = shillerPerMap(rows); Object.keys(pm).forEach(k => { if (k >= '2000') d.pe[k] = pm[k]; });
+    }
+  } catch(e) {}
+  step('CAPE/PER respaldo');
+  if (!Object.keys(d.cape).length) try { d.cape = await multpl('shiller-pe'); } catch(e) {}
+  if (!Object.keys(d.pe).length) try { d.pe = await multpl('s-p-500-pe-ratio'); } catch(e) {}
   step('Fear & Greed cripto');
   try {
     let j = null; try { const r = await fetch('https://api.alternative.me/fng/?limit=0'); if (r.ok) j = await r.json(); } catch(e) {}
@@ -8128,7 +8255,7 @@ function buildReport(sel, shots, bg) {
     ${rptTxt(document.getElementById('sys-portfolio')) ? `<h4>Cartera del mes según el sistema</h4><p>${rptEsc(rptTxt(document.getElementById('sys-portfolio')))}</p>` : ''}
     ${sel.includes('pension') && pens.t && !/Calculando/.test(pens.t) ? `<h4>Pensión L&amp;G</h4><p><b style="${pens.c ? 'color:' + pens.c : ''}">${rptEsc(pens.t)}</b> — ${rptEsc(first(rptTxt(document.getElementById('pensys-desc'))))}</p>` : ''}
     <h4>Contenido</h4><ol class="rpt-toc">${toc}</ol>
-    <div class="rpt-disclaimer">Informe generado automáticamente desde el Macro Dashboard con datos públicos (FRED, Yahoo Finance, SEC EDGAR, multpl y otros) en la fecha indicada. Uso personal e informativo: no constituye asesoramiento financiero.</div>
+    <div class="rpt-disclaimer">Informe generado automáticamente desde el Macro Dashboard con datos públicos (FRED, Yahoo Finance, SEC EDGAR, Robert Shiller/Yale y otros) en la fecha indicada. Uso personal e informativo: no constituye asesoramiento financiero.</div>
   </section>`;
   // Documento y página (cabecera, pie y fondo)
   let rv = document.getElementById('report-view');
