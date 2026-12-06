@@ -487,7 +487,7 @@
   .rpt-doc th{font-weight:600;color:var(--text2);text-align:right;border-bottom:1.5px solid var(--r-head) !important;padding:4px 5px !important;font-size:7.2pt;white-space:normal;position:static !important;background:transparent !important;vertical-align:bottom;text-transform:none !important;letter-spacing:0 !important}
   .rpt-doc td{padding:3px 5px !important;border-bottom:1px solid var(--border) !important;border-top:none !important;border-left:none !important;border-right:none !important;text-align:right;white-space:nowrap;position:static !important;background:transparent !important;vertical-align:top}
   .rpt-doc td:first-child,.rpt-doc th:first-child,.rpt-doc td.rpt-l,.rpt-doc th.rpt-l{text-align:left}
-  .rpt-doc td.rpt-wrap{white-space:normal;min-width:36mm}
+  .rpt-doc td.rpt-wrap{white-space:normal;min-width:30mm}
   .rpt-doc table.rpt-summary th,.rpt-doc table.rpt-summary td{text-align:left}
   .rpt-doc table.rpt-ind th{text-align:left}
   .rpt-doc table.rpt-ind th:nth-child(3){text-align:right}
@@ -508,6 +508,9 @@
   .rpt-doc .rpt-info{display:inline-block;font-weight:700;font-size:8pt}
   /* Gráficas */
   .rpt-doc figure.rpt-fig{margin:6px 0 14px;break-inside:avoid}
+  .rpt-doc figure.rpt-fig{break-before:avoid}
+  .rpt-doc .rpt-keep-block{break-inside:avoid}
+  .rpt-doc .val-chart-head,.rpt-doc .liq-chart-head,.rpt-doc .chart-header,.rpt-doc h4{break-after:avoid}
   .rpt-doc figure.rpt-fig img{display:block;width:100%;height:auto;border-radius:3px;padding:4px}
   .rpt-doc figcaption{font-size:7.5pt;color:var(--text3);margin-top:3px}
   /* v45: barras de estado, ejes del régimen y cuadrante */
@@ -7811,6 +7814,7 @@ const printWantsCharts = () => { try { return localStorage.getItem(PRINT_CHARTS_
 // Cada gráfica se convierte en imagen mientras su pestaña está visible (si no, sale en blanco)
 async function printCaptureCharts(sel) {
   const shots = {}, bg = getComputedStyle(document.body).getPropertyValue('--bg2').trim() || '#0d1420';
+  try { await document.fonts.ready; } catch (e) {}
   for (const t of sel) {
     const tab = document.getElementById('tab-' + t);
     const ids = Object.keys(PRINT_CHARTS).filter(id => tab && tab.querySelector('#' + id));
@@ -7819,7 +7823,7 @@ async function printCaptureCharts(sel) {
     ids.forEach(id => {
       const cv = document.getElementById(id), ch = typeof Chart !== 'undefined' ? Chart.getChart(cv) : null;
       if (!ch || !cv.offsetParent) return;
-      try { ch.resize(); ch.update('none'); } catch (e) {}
+      try { Object.values(ch.scales || {}).forEach(sc => { sc._longestTextCache = {}; }); ch.resize(); ch.update('none'); } catch (e) {}
       const legendOff = ch.options?.plugins?.legend?.display === false && ch.config.type === 'line';
       const legend = legendOff ? ch.data.datasets.map((d, i) => ch.isDatasetVisible(i) ? `<span style="white-space:nowrap;"><span style="display:inline-block;width:10px;height:10px;background:${d.borderColor};border-radius:2px;vertical-align:-1px;"></span> ${d.label}</span>` : '').filter(Boolean).join(' &nbsp; ') : '';
       const sec = cv.closest('.liq-chart-section, .val-chart-section, .chart-section, .liq-panel, .tab-content');
@@ -7935,6 +7939,8 @@ function rptClean(node, shots) {
     if (sh) { const fig = document.createElement('figure'); fig.className = 'rpt-fig'; fig.innerHTML = `<img src="${sh.src}" style="background:${sh.bg}">${sh.cap ? `<figcaption>${sh.cap}</figcaption>` : ''}`; wrap.replaceWith(fig); }
     else wrap.remove();
   });
+  // v46: una sección que solo es título + gráfica no se parte entre páginas
+  node.querySelectorAll('.liq-chart-section, .val-chart-section, .chart-section').forEach(sec => { if (sec.querySelector('figure.rpt-fig') && !sec.querySelector('table, .liq-cc, .indicator-card')) sec.classList.add('rpt-keep-block'); });
   // v45: barras de estado, ejes del régimen y cuadrante, rehechos con elementos propios del informe
   node.querySelectorAll('.liq-gauge, .val-gauge, .senti-bar').forEach(g => {
     const mk = g.querySelector('.liq-gauge-marker, .val-gauge-marker, .senti-marker');
@@ -7970,6 +7976,19 @@ function rptClean(node, shots) {
   const groups = new Map();
   node.querySelectorAll('.liq-cc, .indicator-card').forEach(card => { if (card.parentElement.closest('.liq-cc, .indicator-card')) return; const p = card.parentElement; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(card); });
   groups.forEach((cards, parent) => { const t = rptCardsToTable(cards); cards[0].before(t); cards.forEach(c => c.remove()); });
+  // v46: las tablas con columnas de «cómo comprarlo» se parten en dos (ranking y cómo invertir) para caber a lo ancho
+  node.querySelectorAll('table').forEach(t => {
+    const hr = t.tHead?.rows[0]; if (!hr || !t.tBodies[0]) return;
+    const hs = [...hr.cells].map(c => rptTxt(c));
+    const move = hs.map((h, i) => /Cómo comprarlo|traspasable/i.test(h) ? i : -1).filter(i => i >= 0);
+    if (!move.length || hs.length < 9) return;
+    const idx = [0, 1, ...move], pick = r => idx.map(i => r.cells[i] ? r.cells[i].outerHTML : '').join('');
+    const t2 = document.createElement('table');
+    t2.innerHTML = `<thead><tr>${pick(hr)}</tr></thead><tbody>${[...t.tBodies[0].rows].map(r => `<tr>${pick(r)}</tr>`).join('')}</tbody>`;
+    [...t.rows].forEach(r => move.slice().sort((a, b) => b - a).forEach(i => r.cells[i]?.remove()));
+    const h = document.createElement('h4'); h.textContent = 'Cómo invertir en cada activo';
+    t.after(h); h.after(t2);
+  });
   // Tablas: sin anchos mínimos, cabeceras fijas ni scroll; las muy largas, resumidas
   node.querySelectorAll('table').forEach(t => {
     t.classList.add('rpt-table'); t.style.minWidth = ''; t.style.width = '';
@@ -8121,7 +8140,16 @@ function buildReport(sel, shots, bg) {
   rptState.date = now.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
   reportSetBg(bg);
   document.body.classList.add('report-mode');
+  rptFitTables();
   rv.scrollTop = 0;
+}
+// v46: las tablas que no caben a lo ancho se reducen (zoom) hasta caber en la página
+function rptFitTables() {
+  document.querySelectorAll('#report-view .rpt-doc table').forEach(t => {
+    t.style.zoom = '';
+    const avail = t.parentElement ? t.parentElement.clientWidth : 0;
+    if (avail && t.offsetWidth > avail + 2) t.style.zoom = Math.max(0.55, avail / t.offsetWidth).toFixed(3);
+  });
 }
 function reportSetBg(bg) {
   rptState.bg = bg;
@@ -8147,6 +8175,14 @@ function reportClose() {
   document.getElementById('rpt-page-style')?.remove();
   if (rptState.title) { document.title = rptState.title; rptState.title = null; }
 }
+
+// v46: si una gráfica se dibuja antes de que cargue la tipografía (pasa con las que salen de la caché al
+// abrir), Chart.js guarda medidas de texto erróneas y corta las etiquetas. Al cargar las fuentes se rehacen.
+function chartsRefreshFonts() {
+  if (typeof Chart === 'undefined') return;
+  Object.values(Chart.instances || {}).forEach(ch => { try { Object.values(ch.scales || {}).forEach(sc => { sc._longestTextCache = {}; }); ch.update('none'); } catch (e) {} });
+}
+try { document.fonts.ready.then(chartsRefreshFonts); document.fonts.addEventListener('loadingdone', chartsRefreshFonts); } catch (e) {}
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
 initTheme();
